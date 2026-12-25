@@ -19,8 +19,11 @@ import {
   resumePackages,
   type Offer,
 } from './catalog';
-import { createPendingOrder, findOrder, listOrders, ORDER_STATUSES } from './orders';
+import { createPendingOrder, findOrderRemote, listOrders, ORDER_STATUSES } from './orders';
 import { sampleDocs } from './sample-docs';
+import BuilderApp from './builder/BuilderApp';
+import AdminPage from './AdminPage';
+import { offers } from './catalog';
 
 const team = [
   {
@@ -208,7 +211,7 @@ const faqs: [string, ReactNode][] = [
   ],
   [
     'How do I reach you?',
-    <>Email <a href={MAILTO}>{EMAIL}</a>. You can also use the enquiry form on this site. The form is set up to email that inbox. If a submission cannot be delivered, the form will say so and give you a direct email link.</>,
+    <>Email <a href={MAILTO}>{EMAIL}</a> or WhatsApp <a href={WA_LINK} target="_blank" rel="noreferrer">{WA_DISPLAY}</a>. You can also use the enquiry form on this site. If a submission cannot be delivered, the form will say so and give you a direct email link.</>,
   ],
   [
     'Can I request changes after delivery?',
@@ -255,6 +258,7 @@ function App() {
 
   const serviceSlug = route.startsWith('services/') ? route.split('/')[1] : '';
   const detail = services.find(item => item.slug === serviceSlug);
+  const offerDetail = findOffer(serviceSlug);
   const preset = route.startsWith('get-started/') ? route.split('/')[1] : '';
   const checkoutSlug = route.startsWith('checkout/') ? route.split('/')[1] : '';
   const sampleSlug = route.startsWith('samples/') ? route.split('/')[1] : '';
@@ -263,7 +267,8 @@ function App() {
 
   const page = useMemo(() => {
     if (!route) return 'home';
-    if (route === 'services' || detail) return 'service';
+    if (route.startsWith('builder')) return 'builder';
+    if (route === 'services' || detail || offerDetail) return 'service';
     if (route === 'how-it-works') return 'how';
     if (route === 'why-us') return 'why';
     if (route === 'pricing') return 'pricing';
@@ -275,18 +280,28 @@ function App() {
     if (route === 'get-started' || route.startsWith('get-started/')) return 'start';
     if (route === 'checkout' || checkoutOffer) return 'checkout';
     if (route === 'orders') return 'orders';
+    if (route === 'admin') return 'admin';
     if (route === 'privacy' || route === 'terms' || route === 'disclaimer') return 'policy';
     return 'missing';
-  }, [route, detail, checkoutOffer, sampleDoc]);
+  }, [route, detail, offerDetail, checkoutOffer, sampleDoc]);
 
   function onSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const query = String(new FormData(event.currentTarget).get('q') ?? '').trim().toLowerCase();
+    const offerHit = offers.find(item =>
+      (item.title + ' ' + item.summary + ' ' + item.audience).toLowerCase().includes(query)
+    );
+    if (offerHit) {
+      go('services/' + offerHit.slug);
+      return;
+    }
     const hit = services.find(item =>
       (item.title + ' ' + item.summary).toLowerCase().includes(query)
     );
     go(hit ? 'services/' + hit.slug : 'services');
   }
+
+  if (page === 'builder') return <BuilderApp route={route} />;
 
   return (
     <div className="site">
@@ -309,7 +324,7 @@ function App() {
                 Our Services <ChevronDown size={14} />
               </button>
               <div className="menu-panel">
-                {services.map(service => (
+                {offers.map(service => (
                   <a key={service.slug} href={'#/services/' + service.slug}>{service.title}</a>
                 ))}
               </div>
@@ -317,6 +332,7 @@ function App() {
             <a href="#/how-it-works">How it Works</a>
             <a href="#/why-us">Why Us</a>
             <a href="#/pricing">Pricing</a>
+            <a href="#/builder">Resume Builder</a>
             <div className={openMenu === 'resources' ? 'menu open' : 'menu'}>
               <button className="trigger" onClick={() => setOpenMenu(openMenu === 'resources' ? '' : 'resources')}>
                 Resources <ChevronDown size={14} />
@@ -324,6 +340,7 @@ function App() {
               <div className="menu-panel">
                 <a href="#/samples">Sample Resumes</a>
                 <a href="#/faq">FAQs</a>
+                <a href="#/orders">Order status</a>
               </div>
             </div>
             <div className={openMenu === 'about' ? 'menu open' : 'menu'}>
@@ -364,7 +381,7 @@ function App() {
               </p>
               <div className="hero-actions">
                 <a className="btn" href="#/services">Explore Our Services</a>
-                <a className="btn btn-light" href="#/get-started">Build Your Resume</a>
+                <a className="btn btn-light" href="#/builder">Build Your Resume</a>
               </div>
             </div>
             <div className="home-hero-photo">
@@ -400,17 +417,28 @@ function App() {
             <div className="wrap">
               <div className="section-head">
                 <p className="eyebrow">Services overview</p>
-                <h2>Career documents and strategy, written with care.</h2>
+                <h2>Six resume packages, priced in USD.</h2>
               </div>
               <div className="service-overview">
-                {services.map(service => (
+                {resumePackages.map(service => (
                   <a className="service-tile" href={'#/services/' + service.slug} key={service.slug}>
                     <h3>{service.title}</h3>
+                    <p className="price-tag">{service.priceLabel}</p>
                     <p>{service.summary}</p>
                   </a>
                 ))}
               </div>
-              <a className="text-link" href="#/services">View all services</a>
+              <h3 className="addon-heading">Additional services</h3>
+              <div className="service-overview">
+                {addonServices.map(service => (
+                  <a className="service-tile" href={'#/services/' + service.slug} key={service.slug}>
+                    <h3>{service.title}</h3>
+                    <p className="price-tag">{service.priceLabel}</p>
+                    <p>{service.summary}</p>
+                  </a>
+                ))}
+              </div>
+              <a className="text-link" href="#/pricing">View all pricing</a>
             </div>
           </section>
 
@@ -492,6 +520,13 @@ function App() {
                 <a className="btn" href="#/samples">View sample documents</a>
               </div>
             </div>
+            <div className="wrap sample-grid home-samples">
+              {sampleDocs.slice(0, 4).map(doc => (
+                <a href={'#/samples/' + doc.slug} key={doc.slug}>
+                  <SamplePreview doc={doc} compact />
+                </a>
+              ))}
+            </div>
           </section>
 
           <section className="section founder-section">
@@ -564,7 +599,7 @@ function App() {
                 <p>Email <a href={MAILTO}>{EMAIL}</a>. Founder LinkedIn: <a href={LINKEDIN} target="_blank" rel="noreferrer">{FOUNDER_NAME}</a>.</p>
               </div>
               <div className="hero-actions">
-                <a className="btn" href="#/get-started">Build Your Resume</a>
+                <a className="btn" href="#/builder">Build Your Resume</a>
                 <a className="btn btn-light" href={MAILTO}>Contact Us</a>
               </div>
             </div>
@@ -572,21 +607,45 @@ function App() {
         </>
       )}
 
-      {page === 'service' && !detail && (
+      {page === 'service' && !detail && !offerDetail && (
         <Inner title="Our Services" kicker="What we write">
-          <div className="help-grid">
-            {services.map(service => (
-              <a className="help-card" href={'#/services/' + service.slug} key={service.slug}>
-                <h3>{service.title}</h3>
-                <p>{service.summary}</p>
-              </a>
-            ))}
-          </div>
-          <p style={{ marginTop: 22 }}><a className="btn" href="#/pricing">View pricing</a></p>
+          <PackageGrid items={resumePackages} />
+          <h2 className="addon-heading">Additional services</h2>
+          <PackageGrid items={addonServices} />
         </Inner>
       )}
 
-      {page === 'service' && detail && (
+      {page === 'service' && offerDetail && (
+        <Inner title={offerDetail.title} kicker="Service">
+          <div className="service-detail">
+            <p className="price-tag">{offerDetail.priceLabel} USD</p>
+            <p className="lead">{offerDetail.summary}</p>
+            <h2>Who this service is for</h2>
+            <p>{offerDetail.audience}</p>
+            <h2>What is included</h2>
+            <ul>{offerDetail.included.map(item => <li key={item}>{item}</li>)}</ul>
+            <h2>Deliverables</h2>
+            <ul>{offerDetail.deliverables.map(item => <li key={item}>{item}</li>)}</ul>
+            <p>{offerDetail.revisions}</p>
+            <p>{offerDetail.turnaround}</p>
+            <div className="hero-actions">
+              <a className="btn" href={'#/checkout/' + offerDetail.slug}>Purchase {offerDetail.priceLabel}</a>
+              <a className="btn btn-light" href={'#/get-started/' + offerDetail.slug}>Send an enquiry</a>
+            </div>
+            <h2 className="addon-heading">FAQs</h2>
+            {offerDetail.faqs.map(faq => (
+              <article className="faq-item" key={faq.q}>
+                <p><strong>{faq.q}</strong></p>
+                <p>{faq.a}</p>
+              </article>
+            ))}
+            <h2 className="addon-heading">Ask a question about this service</h2>
+            <EnquiryForm preset={offerDetail.slug} />
+          </div>
+        </Inner>
+      )}
+
+      {page === 'service' && detail && !offerDetail && (
         <Inner title={detail.title} kicker="Our Services">
           <div className="contact-layout">
             <article className="info-card">
@@ -594,22 +653,10 @@ function App() {
               <ul>
                 {detail.points.map(point => <li key={point}>{point}</li>)}
               </ul>
-              {findOffer(detail.slug) ? (
-                <a className="btn" href={'#/checkout/' + detail.slug}>Purchase {findOffer(detail.slug)?.priceLabel}</a>
-              ) : detail.slug === 'resume-writing' ? (
-                <a className="btn" href="#/pricing">View resume packages</a>
-              ) : (
-                <a className="btn" href={'#/get-started/' + detail.slug}>Get Started</a>
-              )}
+              <a className="btn" href={'#/get-started/' + detail.slug}>Get Started</a>
             </article>
-            <SamplePreview doc={sampleDocs[detail.slug === 'cover-letter' ? 7 : 1]} compact />
+            <SamplePreview doc={sampleDocs[1]} compact />
           </div>
-          {detail.slug === 'resume-writing' && (
-            <>
-              <h2 className="addon-heading">Resume packages</h2>
-              <PackageGrid items={resumePackages} />
-            </>
-          )}
         </Inner>
       )}
 
@@ -708,6 +755,12 @@ function App() {
         </Inner>
       )}
 
+      {page === 'admin' && (
+        <Inner title="Manage orders." kicker="Admin">
+          <AdminPage />
+        </Inner>
+      )}
+
       {page === 'faq' && (
         <Inner title="Frequently asked questions" kicker="Resources">
           <FaqList faqOpen={faqOpen} setFaqOpen={setFaqOpen} />
@@ -734,6 +787,12 @@ function App() {
 
       {page === 'team' && (
         <Inner title="The people who write with Ascendant." kicker="Meet the Team">
+          <article className="info-card" style={{ marginBottom: 24 }}>
+            <h2>{FOUNDER_NAME}</h2>
+            <p className="role">{FOUNDER_ROLE}</p>
+            <p>Victor O. leads Ascendant Career as founder and career strategy consultant.</p>
+            <a href={LINKEDIN} target="_blank" rel="noreferrer">Connect on LinkedIn</a>
+          </article>
           <p className="lead">
             Each writer takes a different kind of brief. Every document is still built only from the experience the client provides.
           </p>
@@ -817,7 +876,7 @@ function App() {
           <div>
             <h3>Our Services</h3>
             <ul>
-              {services.map(service => (
+              {offers.map(service => (
                 <li key={service.slug}><a href={'#/services/' + service.slug}>{service.title}</a></li>
               ))}
             </ul>
@@ -830,6 +889,7 @@ function App() {
               <li><a href="#/how-it-works">How it Works</a></li>
               <li><a href="#/pricing">Pricing</a></li>
               <li><a href="#/orders">Order status</a></li>
+              <li><a href="#/builder">Resume Builder</a></li>
             </ul>
           </div>
           <div>
@@ -874,6 +934,7 @@ function PackageGrid({ items }: { items: Offer[] }) {
             <li>{item.revisions}</li>
             <li>{item.turnaround}</li>
           </ul>
+          <a className="text-link" href={'#/services/' + item.slug}>View service details</a>
           <a className="btn" href={'#/checkout/' + item.slug}>Purchase {item.priceLabel}</a>
         </article>
       ))}
@@ -886,12 +947,15 @@ function SamplePreview({ doc, compact = false }: { doc: typeof sampleDocs[number
     <article className={compact ? 'doc-sheet compact' : 'doc-sheet'} aria-label={'Illustrative sample: ' + doc.title}>
       <p className="sample-flag">Illustrative sample · fictional identity</p>
       <div className="doc-name">{doc.name}</div>
-      <div className="doc-meta">{doc.headline}<br />{doc.contact}</div>
-      {doc.summary && <p>{doc.summary}</p>}
+      <div className="doc-role">{doc.headline}</div>
+      <div className="doc-meta">{doc.contact}</div>
+      {doc.summary && <p className="doc-summary">{doc.summary}</p>}
       {doc.sections.map(section => (
         <div key={section.heading}>
-          <h3>{section.heading.toUpperCase()}</h3>
-          {section.lines.map(line => <p key={line}>{line}</p>)}
+          <h3>{section.heading}</h3>
+          {section.lines.map(line => (
+            <p key={line} className={line.includes(' · ') ? 'doc-job' : 'doc-line'}>{line}</p>
+          ))}
         </div>
       ))}
     </article>
@@ -900,22 +964,27 @@ function SamplePreview({ doc, compact = false }: { doc: typeof sampleDocs[number
 
 function CheckoutPanel({ offer }: { offer: Offer }) {
   const [orderRef, setOrderRef] = useState('');
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
 
-  function startCheckout() {
+  function startCheckout(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
     if (offer.amount == null) return;
     const order = createPendingOrder({
       slug: offer.slug,
       title: offer.title,
       priceLabel: offer.priceLabel,
       amount: offer.fromPrice ? null : offer.amount,
+      customerName: name.trim(),
+      customerEmail: email.trim(),
     });
     setOrderRef(order.reference);
-    window.open(flutterwaveCheckoutUrl(offer.amount), '_blank', 'noopener,noreferrer');
+    window.location.assign(flutterwaveCheckoutUrl(offer.amount));
   }
 
   return (
-    <div className="checkout-panel">
-      <p className="price-tag">{offer.priceLabel}</p>
+    <form className="checkout-panel enquiry-form" onSubmit={startCheckout}>
+      <p className="price-tag">{offer.priceLabel} USD</p>
       <p>{offer.summary}</p>
       <p><strong>Who it is for.</strong> {offer.audience}</p>
       <ul>
@@ -926,14 +995,22 @@ function CheckoutPanel({ offer }: { offer: Offer }) {
       {offer.fromPrice && (
         <p>The board package starts at $899. The exact amount is confirmed after we review your brief. The payment link will open at $899 unless a different confirmed amount is agreed first.</p>
       )}
-      <p>Checkout opens Flutterwave with this package amount. Clicking Pay does not mark the order as paid. Status stays Pending payment until the payment is verified.</p>
-      <button className="btn" type="button" onClick={startCheckout}>Continue to payment</button>
-      {orderRef && (
+      <p>The existing Flutterwave link accepts a set amount. This checkout opens that link with the package price in USD. Clicking Pay does not mark the order as paid. Status stays Pending payment until the payment is verified.</p>
+      <label>Full name
+        <input value={name} onChange={event => setName(event.target.value)} required autoComplete="name" />
+      </label>
+      <label>Email
+        <input type="email" value={email} onChange={event => setEmail(event.target.value)} required autoComplete="email" />
+      </label>
+      <button className="btn" type="submit">Continue to payment</button>
+      {orderRef && offer.amount != null && (
         <p className="price-note">
           Order {orderRef} is saved as Pending payment. <a href="#/orders">Track this order</a>.
+          {' '}
+          <a href={flutterwaveCheckoutUrl(offer.amount)}>Open the Flutterwave payment page</a>.
         </p>
       )}
-    </div>
+    </form>
   );
 }
 
@@ -944,19 +1021,20 @@ function OrderTracker() {
 
   function lookup(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const found = findOrder(reference);
-    if (!found) {
-      setCurrent(null);
-      setMessage('No order with that reference is stored in this browser.');
-      return;
-    }
-    setCurrent(found);
-    setMessage('');
+    void findOrderRemote(reference).then(found => {
+      if (!found) {
+        setCurrent(null);
+        setMessage('No order with that reference was found.');
+        return;
+      }
+      setCurrent(found);
+      setMessage('');
+    });
   }
 
   return (
     <div className="order-tracker">
-      <p>Orders created on this site stay at Pending payment until payment is verified. Clicking the Flutterwave link does not change that status.</p>
+      <p>Orders stay at Pending payment until payment is verified. Clicking the Flutterwave link does not change that status.</p>
       <ol className="status-list">
         {ORDER_STATUSES.map(status => <li key={status}>{status}</li>)}
       </ol>
