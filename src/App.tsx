@@ -12,6 +12,15 @@ import {
   WA_LINK,
   WHATSAPP_ENABLED,
 } from './site';
+import {
+  addonServices,
+  findOffer,
+  flutterwaveCheckoutUrl,
+  resumePackages,
+  type Offer,
+} from './catalog';
+import { createPendingOrder, findOrder, listOrders, ORDER_STATUSES } from './orders';
+import { sampleDocs } from './sample-docs';
 
 const team = [
   {
@@ -135,44 +144,7 @@ const services: Service[] = [
   },
 ];
 
-const packages = [
-  {
-    slug: 'entry-level-resume',
-    title: 'Entry Level Resume',
-    who: 'For people with about 0–2 years in the workforce.',
-    points: [
-      'A conversation about school, projects, and early roles',
-      'A resume format that is easy for an employer to scan',
-      'Wording based only on experience you provide',
-      'Draft timing, price, and revisions confirmed before we start',
-      'Final resume emailed in Word and PDF',
-    ],
-  },
-  {
-    slug: 'professional-resume',
-    title: 'Professional Resume',
-    who: 'For people with more than two years of work experience.',
-    points: [
-      'A consultation about your roles and the job you want next',
-      'A resume that leads with relevant strengths',
-      'Language aligned to the postings you share with us',
-      'Draft timing, price, and revisions confirmed before we start',
-      'Final resume emailed in Word and PDF',
-    ],
-  },
-  {
-    slug: 'executive-resume',
-    title: 'Executive Resume',
-    who: 'For directors, vice presidents, and other leadership roles.',
-    points: [
-      'A consultation about scope, leadership, and results you can verify',
-      'A narrative built around responsibility and impact',
-      'Room for a board, P&L, or transformation story when it is true',
-      'Draft timing, price, and revisions confirmed before we start',
-      'Final resume emailed in Word and PDF',
-    ],
-  },
-];
+const packages = resumePackages;
 
 const testimonials = [
   {
@@ -284,6 +256,10 @@ function App() {
   const serviceSlug = route.startsWith('services/') ? route.split('/')[1] : '';
   const detail = services.find(item => item.slug === serviceSlug);
   const preset = route.startsWith('get-started/') ? route.split('/')[1] : '';
+  const checkoutSlug = route.startsWith('checkout/') ? route.split('/')[1] : '';
+  const sampleSlug = route.startsWith('samples/') ? route.split('/')[1] : '';
+  const checkoutOffer = findOffer(checkoutSlug);
+  const sampleDoc = sampleDocs.find(item => item.slug === sampleSlug);
 
   const page = useMemo(() => {
     if (!route) return 'home';
@@ -291,15 +267,17 @@ function App() {
     if (route === 'how-it-works') return 'how';
     if (route === 'why-us') return 'why';
     if (route === 'pricing') return 'pricing';
-    if (route === 'samples') return 'samples';
+    if (route === 'samples' || sampleDoc) return 'samples';
     if (route === 'faq') return 'faq';
     if (route === 'about') return 'about';
     if (route === 'team') return 'team';
     if (route === 'contact') return 'contact';
     if (route === 'get-started' || route.startsWith('get-started/')) return 'start';
+    if (route === 'checkout' || checkoutOffer) return 'checkout';
+    if (route === 'orders') return 'orders';
     if (route === 'privacy' || route === 'terms' || route === 'disclaimer') return 'policy';
     return 'missing';
-  }, [route, detail]);
+  }, [route, detail, checkoutOffer, sampleDoc]);
 
   function onSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -510,7 +488,7 @@ function App() {
               <div>
                 <p className="eyebrow">Resume portfolio</p>
                 <h2>See the structure before you begin.</h2>
-                <p className="lead">Sample layouts show how a resume and cover letter can be organized. They use placeholders, not a client’s career, and they are not a promise of interviews or employment.</p>
+                <p className="lead">Illustrative samples show entry-level through board documents, plus a biography and cover letter. They use fictional names and are not client files.</p>
                 <a className="btn" href="#/samples">View sample documents</a>
               </div>
             </div>
@@ -559,7 +537,7 @@ function App() {
                 <h2>Practical places to start.</h2>
               </div>
               <div className="resource-row">
-                <a href="#/samples"><h3>Sample resumes</h3><p>Illustrative layouts for a resume and a cover letter.</p></a>
+                <a href="#/samples"><h3>Sample resumes</h3><p>Illustrative samples from entry-level through board, plus a biography and cover letter.</p></a>
                 <a href="#/faq"><h3>Frequently asked questions</h3><p>What to prepare, how revisions work, and what we do not promise.</p></a>
                 <a href="#/how-it-works"><h3>How a project runs</h3><p>The sequence from the first conversation to the final files.</p></a>
               </div>
@@ -604,6 +582,7 @@ function App() {
               </a>
             ))}
           </div>
+          <p style={{ marginTop: 22 }}><a className="btn" href="#/pricing">View pricing</a></p>
         </Inner>
       )}
 
@@ -615,10 +594,22 @@ function App() {
               <ul>
                 {detail.points.map(point => <li key={point}>{point}</li>)}
               </ul>
-              <a className="btn" href={'#/get-started/' + detail.slug}>Get Started</a>
+              {findOffer(detail.slug) ? (
+                <a className="btn" href={'#/checkout/' + detail.slug}>Purchase {findOffer(detail.slug)?.priceLabel}</a>
+              ) : detail.slug === 'resume-writing' ? (
+                <a className="btn" href="#/pricing">View resume packages</a>
+              ) : (
+                <a className="btn" href={'#/get-started/' + detail.slug}>Get Started</a>
+              )}
             </article>
-            <DocumentPreview kind={detail.slug === 'cover-letter' ? 'letter' : 'resume'} />
+            <SamplePreview doc={sampleDocs[detail.slug === 'cover-letter' ? 7 : 1]} compact />
           </div>
+          {detail.slug === 'resume-writing' && (
+            <>
+              <h2 className="addon-heading">Resume packages</h2>
+              <PackageGrid items={resumePackages} />
+            </>
+          )}
         </Inner>
       )}
 
@@ -648,7 +639,7 @@ function App() {
             </article>
             <article className="info-card">
               <h3>Terms before work</h3>
-              <p>You hear the price, the turnaround, and how revisions work before we begin. There is no checkout on this website.</p>
+              <p>You see the launch price for each package before checkout. Turnaround is confirmed after you submit your information.</p>
             </article>
             <article className="info-card">
               <h3>A person answers</h3>
@@ -664,34 +655,56 @@ function App() {
 
       {page === 'pricing' && (
         <Inner title="Choose the resume that matches your experience." kicker="Pricing">
-          <PackageGrid />
+          <PackageGrid items={resumePackages} />
+          <h2 className="addon-heading">Additional services</h2>
+          <PackageGrid items={addonServices} />
           <p className="price-note">
-            Tell us which package fits and we will confirm the price for your documents. Cover letters, LinkedIn profiles, bios, and coaching are quoted the same way.
-          </p>
-          <p style={{ textAlign: 'center', marginTop: 18 }}>
-            <a className="btn" href="#/get-started">Request a service enquiry</a>
+            Turnaround is confirmed after you submit your information. Revision terms are confirmed before work begins. A checkout click does not mark an order as paid.
           </p>
         </Inner>
       )}
 
-      {page === 'samples' && (
-        <Inner title="See the structure. Your document uses your details." kicker="Sample Resumes">
+      {page === 'samples' && !sampleDoc && (
+        <Inner title="Illustrative documents, labeled as samples." kicker="Resume portfolio">
           <div className="sample-grid">
-            <article>
-              <DocumentPreview kind="resume" />
-              <h3 style={{ color: '#222' }}>Resume layout</h3>
-              <p>A simple order: summary, skills, experience, education. Placeholders only.</p>
-            </article>
-            <article>
-              <DocumentPreview kind="letter" />
-              <h3 style={{ color: '#222' }}>Cover letter layout</h3>
-              <p>A short letter that names the role and connects two or three real examples.</p>
-            </article>
+            {sampleDocs.map(doc => (
+              <article key={doc.slug}>
+                <SamplePreview doc={doc} compact />
+                <h3 style={{ color: '#222' }}>{doc.title}</h3>
+                <p>Fictional demonstration identity. Not a client document.</p>
+                <p><a className="text-link" href={'#/samples/' + doc.slug}>View sample</a></p>
+              </article>
+            ))}
           </div>
           <p className="disclaimer">
-            These are illustrative layouts, not a client’s career and not a promise of interviews, hiring, or employment.
+            These are illustrative samples with fictional identities. They are not genuine client documents and not a promise of interviews, hiring, or employment.
           </p>
-          <a className="btn" href="#/get-started">Request a service enquiry</a>
+        </Inner>
+      )}
+
+      {page === 'samples' && sampleDoc && (
+        <Inner title={sampleDoc.title} kicker="Illustrative sample">
+          <p className="disclaimer">This is a fictional demonstration document, labeled as an illustrative sample.</p>
+          <SamplePreview doc={sampleDoc} />
+          <p style={{ marginTop: 18 }}>
+            <a className="btn" href={sampleDoc.pdf} download>Download PDF</a>
+            {' '}
+            <a className="text-link" href="#/samples">Back to portfolio</a>
+          </p>
+        </Inner>
+      )}
+
+      {page === 'checkout' && (
+        <Inner title={checkoutOffer ? checkoutOffer.title : 'Choose a package first.'} kicker="Checkout">
+          {checkoutOffer ? <CheckoutPanel offer={checkoutOffer} /> : (
+            <p><a className="btn" href="#/pricing">View pricing</a></p>
+          )}
+        </Inner>
+      )}
+
+      {page === 'orders' && (
+        <Inner title="Track an order." kicker="Order status">
+          <OrderTracker />
         </Inner>
       )}
 
@@ -816,6 +829,7 @@ function App() {
               <li><a href="#/faq">FAQs</a></li>
               <li><a href="#/how-it-works">How it Works</a></li>
               <li><a href="#/pricing">Pricing</a></li>
+              <li><a href="#/orders">Order status</a></li>
             </ul>
           </div>
           <div>
@@ -847,19 +861,119 @@ function App() {
   );
 }
 
-function PackageGrid() {
+function PackageGrid({ items }: { items: Offer[] }) {
   return (
     <div className="packages">
-      {packages.map(item => (
+      {items.map(item => (
         <article className="package" key={item.slug}>
           <h2>{item.title}</h2>
-          <p className="who">{item.who}</p>
+          <p className="price-tag">{item.priceLabel}</p>
+          <p className="who">{item.audience}</p>
           <ul>
-            {item.points.map(point => <li key={point}>{point}</li>)}
+            {item.deliverables.map(point => <li key={point}>{point}</li>)}
+            <li>{item.revisions}</li>
+            <li>{item.turnaround}</li>
           </ul>
-          <a className="start" href={'#/get-started/' + item.slug}>Get Started »</a>
+          <a className="btn" href={'#/checkout/' + item.slug}>Purchase {item.priceLabel}</a>
         </article>
       ))}
+    </div>
+  );
+}
+
+function SamplePreview({ doc, compact = false }: { doc: typeof sampleDocs[number]; compact?: boolean }) {
+  return (
+    <article className={compact ? 'doc-sheet compact' : 'doc-sheet'} aria-label={'Illustrative sample: ' + doc.title}>
+      <p className="sample-flag">Illustrative sample · fictional identity</p>
+      <div className="doc-name">{doc.name}</div>
+      <div className="doc-meta">{doc.headline}<br />{doc.contact}</div>
+      {doc.summary && <p>{doc.summary}</p>}
+      {doc.sections.map(section => (
+        <div key={section.heading}>
+          <h3>{section.heading.toUpperCase()}</h3>
+          {section.lines.map(line => <p key={line}>{line}</p>)}
+        </div>
+      ))}
+    </article>
+  );
+}
+
+function CheckoutPanel({ offer }: { offer: Offer }) {
+  const [orderRef, setOrderRef] = useState('');
+
+  function startCheckout() {
+    if (offer.amount == null) return;
+    const order = createPendingOrder({
+      slug: offer.slug,
+      title: offer.title,
+      priceLabel: offer.priceLabel,
+      amount: offer.fromPrice ? null : offer.amount,
+    });
+    setOrderRef(order.reference);
+    window.open(flutterwaveCheckoutUrl(offer.amount), '_blank', 'noopener,noreferrer');
+  }
+
+  return (
+    <div className="checkout-panel">
+      <p className="price-tag">{offer.priceLabel}</p>
+      <p>{offer.summary}</p>
+      <p><strong>Who it is for.</strong> {offer.audience}</p>
+      <ul>
+        {offer.deliverables.map(item => <li key={item}>{item}</li>)}
+      </ul>
+      <p>{offer.revisions}</p>
+      <p>{offer.turnaround}</p>
+      {offer.fromPrice && (
+        <p>The board package starts at $899. The exact amount is confirmed after we review your brief. The payment link will open at $899 unless a different confirmed amount is agreed first.</p>
+      )}
+      <p>Checkout opens Flutterwave with this package amount. Clicking Pay does not mark the order as paid. Status stays Pending payment until the payment is verified.</p>
+      <button className="btn" type="button" onClick={startCheckout}>Continue to payment</button>
+      {orderRef && (
+        <p className="price-note">
+          Order {orderRef} is saved as Pending payment. <a href="#/orders">Track this order</a>.
+        </p>
+      )}
+    </div>
+  );
+}
+
+function OrderTracker() {
+  const [reference, setReference] = useState('');
+  const [message, setMessage] = useState('');
+  const [current, setCurrent] = useState<ReturnType<typeof listOrders>[number] | null>(() => listOrders()[0] ?? null);
+
+  function lookup(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const found = findOrder(reference);
+    if (!found) {
+      setCurrent(null);
+      setMessage('No order with that reference is stored in this browser.');
+      return;
+    }
+    setCurrent(found);
+    setMessage('');
+  }
+
+  return (
+    <div className="order-tracker">
+      <p>Orders created on this site stay at Pending payment until payment is verified. Clicking the Flutterwave link does not change that status.</p>
+      <ol className="status-list">
+        {ORDER_STATUSES.map(status => <li key={status}>{status}</li>)}
+      </ol>
+      <form className="enquiry-form" onSubmit={lookup}>
+        <label>Order reference
+          <input value={reference} onChange={event => setReference(event.target.value)} placeholder="ASC-20261225-AB12" />
+        </label>
+        <button className="btn" type="submit">Look up order</button>
+      </form>
+      {message && <p className="form-error" role="alert">{message}</p>}
+      {current && (
+        <article className="info-card">
+          <h3>{current.reference}</h3>
+          <p>{current.title} · {current.priceLabel}</p>
+          <p><strong>Status:</strong> {current.status}</p>
+        </article>
+      )}
     </div>
   );
 }
@@ -896,39 +1010,11 @@ function Inner({ kicker, title, children }: { kicker: string; title: string; chi
   );
 }
 
-function DocumentPreview({ kind }: { kind: 'resume' | 'letter' }) {
-  if (kind === 'letter') {
-    return (
-      <div className="doc-sheet" aria-label="Illustrative cover letter layout">
-        <div className="doc-name">YOUR NAME</div>
-        <div className="doc-meta">City · email@example.com · Phone</div>
-        <p>[Date]</p>
-        <p>Dear [Hiring Manager],</p>
-        <p>I am writing about the [Target Role]. In my current work I [one true example]. Before that I [a second true example].</p>
-        <p>I would like to talk about how that experience fits the role.</p>
-        <p>Sincerely,<br /><strong>[Your Name]</strong></p>
-      </div>
-    );
-  }
-  return (
-    <div className="doc-sheet" aria-label="Illustrative resume layout">
-      <div className="doc-name">YOUR NAME</div>
-      <div className="doc-meta">City · email@example.com · LinkedIn URL</div>
-      <h3>SUMMARY</h3>
-      <div className="rule" /><div className="rule mid" /><div className="rule short" />
-      <h3>EXPERIENCE</h3>
-      <p><strong>Role title</strong> · Dates<br />Organization · Location</p>
-      <div className="rule" /><div className="rule mid" />
-      <h3>EDUCATION</h3>
-      <div className="rule short" />
-    </div>
-  );
-}
-
 function EnquiryForm({ preset }: { preset: string }) {
   const options = [
     ...packages.map(item => ({ value: item.slug, label: item.title })),
-    ...services.filter(item => item.slug !== 'resume-writing').map(item => ({ value: item.slug, label: item.title })),
+    ...addonServices.map(item => ({ value: item.slug, label: item.title })),
+    ...services.filter(item => item.slug !== 'resume-writing' && item.slug !== 'cover-letter' && item.slug !== 'linkedin').map(item => ({ value: item.slug, label: item.title })),
   ];
   const initial = options.some(item => item.value === preset) ? preset : 'professional-resume';
   const [sent, setSent] = useState(false);
@@ -1062,7 +1148,7 @@ function Policy({ route }: { route: string }) {
         <div className="prose">
           <p>Work begins only after we confirm the service, the price, the turnaround, and the revision terms with you. Submitting the form or sending an email is an enquiry, not a paid order.</p>
           <p>You agree that the experience, dates, titles, and results you give us are accurate. We will not add credentials or achievements you did not provide.</p>
-          <p>There is no online checkout on this site. Any payment is arranged separately after the scope is confirmed.</p>
+          <p>Checkout opens the Flutterwave payment link with the selected package amount. Clicking that link does not confirm payment. An order stays pending until payment is verified.</p>
         </div>
       </Inner>
     );

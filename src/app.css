@@ -335,6 +335,15 @@ a.callbar:hover { filter: brightness(0.97); }
 }
 .package .start:hover { text-decoration: underline; }
 .price-note { margin-top: 22px; font-size: 14px; text-align: center; }
+.price-tag { color: #080A08; font-size: 28px; font-weight: 800; margin: 0 0 10px; }
+.addon-heading { color: #080A08; margin: 36px 0 18px; }
+.package .btn { width: 100%; }
+.checkout-panel, .order-tracker { max-width: 720px; }
+.checkout-panel ul, .order-tracker ol { line-height: 1.6; }
+.status-list { padding-left: 20px; }
+.sample-flag { color: #2f6a00; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+.doc-sheet.compact { min-height: 280px; max-height: 360px; overflow: hidden; }
+.doc-sheet p { line-height: 1.5; margin-bottom: 8px; }
 
 .guarantee {
   background: var(--paper);

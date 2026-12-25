@@ -1,38 +1,38 @@
 [
   {
-    "name": "Enquiry-first service information contains no public prices",
+    "name": "Pricing route shows launch package prices and purchase buttons",
     "sanity": true,
     "viewport": "desktop",
     "covers": [
-      "pricing route contains no amounts or currency figures",
-      "service enquiry CTA",
-      "service descriptions",
-      "no pending pricing language"
+      "resume package prices",
+      "additional service prices",
+      "purchase CTA",
+      "turnaround confirmation language"
     ],
-    "description": "Verifies the pricing route is an enquiry page and does not expose price amounts or pricing approval messages.",
+    "description": "Verifies the pricing route lists the launch packages, prices, deliverables, and purchase buttons.",
     "steps": [
-      "Open the service enquiry page",
-      "Review all visible content",
-      "Click Request a Service Enquiry"
+      "Open the pricing page",
+      "Review resume packages and additional services",
+      "Click a purchase button"
     ],
-    "expected": "No price, currency amount, package amount, pending approval message or empty pricing card is shown, and the enquiry form opens."
+    "expected": "Launch prices are visible, each card shows audience, deliverables, revisions, and turnaround, and purchase opens a checkout review for the selected package."
   },
   {
-    "name": "Illustrative résumé and cover-letter samples are visible",
+    "name": "Illustrative portfolio samples are labeled and downloadable",
     "viewport": "mobile",
     "covers": [
-      "illustrative résumé layout with generic placeholders",
-      "illustrative cover-letter layout with generic placeholders",
-      "responsive sample document gallery",
-      "portfolio enquiry CTA"
+      "illustrative resume samples",
+      "fictional identities",
+      "PDF download",
+      "sample disclaimer"
     ],
-    "description": "Checks the public Samples page presents illustrative document layouts without fabricated client identities or employment records.",
+    "description": "Checks the portfolio presents labeled illustrative samples rather than genuine client documents.",
     "steps": [
       "Open Samples on mobile",
-      "Review the résumé and cover-letter previews",
-      "Click Request a Service Enquiry"
+      "Open one sample",
+      "Confirm the illustrative label and PDF download"
     ],
-    "expected": "Both illustrative layouts are visible with generic placeholders, a disclaimer clarifies they are examples, and the enquiry form opens."
+    "expected": "Samples use fictional identities, are labeled illustrative, and offer a PDF download."
   },
   {
     "name": "Authentic owner-confirmed recommendations remain visible",
