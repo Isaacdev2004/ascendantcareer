@@ -3,7 +3,8 @@ import { ChevronDown, Menu, X } from 'lucide-react';
 import './app.css';
 import {
   EMAIL,
-  FORM_ENDPOINT,
+  ENQUIRY_PRESET_MAP,
+  ENQUIRY_SERVICES,
   FOUNDER_NAME,
   FOUNDER_ROLE,
   LINKEDIN,
@@ -12,6 +13,9 @@ import {
   WA_LINK,
   WHATSAPP_ENABLED,
 } from './site';
+import { enquiryFunctionUrl, supabaseAnonKey } from './lib/supabase';
+import { leadershipTeam } from './team';
+import { ExpandableDocument, ResumeDocument } from './ResumeDocument';
 import {
   addonServices,
   findOffer,
@@ -21,42 +25,62 @@ import {
 } from './catalog';
 import { createPendingOrder, findOrderRemote, listOrders, ORDER_STATUSES } from './orders';
 import { sampleDocs } from './sample-docs';
+import { downloadResumePdf } from './builder/exportResume';
 import BuilderApp from './builder/BuilderApp';
 import AdminPage from './AdminPage';
 import { offers } from './catalog';
 
-const team = [
-  {
-    name: 'Victor I.',
-    initials: 'VI',
-    role: 'Ascendant Career Writer',
-    bio: 'Victor works with senior professionals who need a resume that shows leadership scope, business contribution, and career progression instead of a long list of duties. Since joining Ascendant, he has helped managers and executives prepare for a new opportunity, a wider role, or a move that has to be explained clearly. He starts from what the client actually did, then shapes that record into a document a hiring manager can read quickly. Victor’s priority is personal service: each resume is built around that person, not a template.',
-  },
-  {
-    name: 'Esther O.',
-    initials: 'EO',
-    role: 'Ascendant Career Writer',
-    bio: 'Esther focuses on people who are changing direction. She looks for skills that carry from one field to another and puts those forward so the new path is easy to understand. Since joining Ascendant, she has worked with professionals preparing for a career change, people returning to work, and clients moving from hands-on roles into leadership. She writes in plain language and does not stretch a story past what the client can discuss in an interview. Esther’s aim is a document the client can stand behind.',
-  },
-  {
-    name: 'Azeez K.',
-    initials: 'AK',
-    role: 'Ascendant Career Writer',
-    bio: 'Azeez writes for technical and professional roles, where the details matter and the page still has to be readable. He helps clients show projects, tools, and results in language that fits the jobs they are targeting. Since joining Ascendant, he has worked with people in technology, operations, and professional services, including clients updating a resume after years in the same field. He will not add a skill or a result the client did not provide, and he revises until the draft matches the agreed brief.',
-  },
-  {
-    name: 'Joseph P.',
-    initials: 'JP',
-    role: 'Ascendant Career Writer',
-    bio: 'Joseph works with students, recent graduates, and people early in their careers. A first resume cannot lean on a long work history, so he draws out education, projects, part-time work, and strengths that are real. Since joining Ascendant, he has helped entry-level candidates prepare a resume and a short cover letter for a first professional role. He keeps the process straightforward and explains each choice, so the client understands the document and can update it later.',
-  },
-  {
-    name: 'Margaret A.',
-    initials: 'MA',
-    role: 'Ascendant Career Writer',
-    bio: 'Margaret writes the pieces that sit beside the resume: LinkedIn profiles, cover letters, professional bios, and thank-you notes. She looks for one consistent story, so the headline, the About section, and the letter all describe the same person. Since joining Ascendant, she has helped clients who needed a clearer public profile or a letter aimed at one specific role. She takes time with the details the client confirms, then uses those details to make the background distinct without overstating it.',
-  },
-];
+function WhatsAppIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+      <path fill="currentColor" d="M12.04 2C6.58 2 2.15 6.4 2.15 11.83c0 1.74.46 3.44 1.34 4.94L2 22l5.39-1.41a10 10 0 0 0 4.65 1.18h.01c5.46 0 9.89-4.4 9.89-9.84C21.94 6.4 17.5 2 12.04 2zm5.76 14.16c-.24.68-1.4 1.3-1.94 1.34-.5.04-1.12.06-1.81-.11-.42-.11-.95-.31-1.64-.6-2.89-1.25-4.77-4.16-4.92-4.35-.14-.19-1.18-1.57-1.18-3 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.78-.36h.56c.18 0 .42-.07.66.5.24.58.82 2 .89 2.15.07.15.12.32.02.51-.1.19-.14.32-.28.49-.14.17-.3.38-.42.51-.14.14-.28.29-.12.56.16.28.7 1.15 1.5 1.86 1.03.92 1.9 1.2 2.17 1.34.27.14.43.12.59-.07.16-.19.68-.79.86-1.06.18-.27.36-.22.61-.13.24.09 1.54.73 1.8.86.27.13.44.2.51.31.07.11.07.64-.17 1.32z" />
+    </svg>
+  );
+}
+
+function LeaderPortrait({ person }: { person: (typeof leadershipTeam)[number] }) {
+  if (person.photo) {
+    return (
+      <div className="leader-portrait has-photo">
+        <img src={person.photo} alt={person.name + ', ' + person.title} />
+      </div>
+    );
+  }
+  return (
+    <div className="leader-portrait" role="img" aria-label={'Portrait placeholder for ' + person.name}>
+      <span>{person.initials}</span>
+      <small>Photograph placeholder</small>
+    </div>
+  );
+}
+
+function LeadershipSection() {
+  return (
+    <section className="section leadership-section">
+      <div className="wrap">
+        <div className="section-head">
+          <p className="eyebrow">Leadership</p>
+          <h2>Our Leadership & Career Advisory Team</h2>
+          <p className="lead">The founder photograph is shown below. Other portrait photographs will be added when each person supplies an approved image. Titles other than the founder’s are proposed and can be edited before publication.</p>
+        </div>
+        <div className="leadership-grid">
+          {leadershipTeam.map(person => (
+            <article className={person.founder ? 'leader-card founder-card' : 'leader-card'} key={person.id}>
+              <LeaderPortrait person={person} />
+              {person.founder && <p className="eyebrow">Founder</p>}
+              <h3>{person.name}</h3>
+              <p className="leader-title">{person.title}</p>
+              <p>{person.bio}</p>
+              {person.linkedin && (
+                <a className="text-link" href={person.linkedin} target="_blank" rel="noreferrer">LinkedIn profile</a>
+              )}
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
 
 type Service = {
   slug: string;
@@ -146,8 +170,6 @@ const services: Service[] = [
     ],
   },
 ];
-
-const packages = resumePackages;
 
 const testimonials = [
   {
@@ -364,10 +386,6 @@ function App() {
 
       <div className="reach">
         <a href={MAILTO}>{EMAIL}</a>
-        {WHATSAPP_ENABLED && (
-          <a href={WA_LINK} target="_blank" rel="noreferrer">WhatsApp {WA_DISPLAY}</a>
-        )}
-        <a href={LINKEDIN} target="_blank" rel="noreferrer">Founder on LinkedIn</a>
       </div>
 
       {page === 'home' && (
@@ -516,34 +534,21 @@ function App() {
               <div>
                 <p className="eyebrow">Resume portfolio</p>
                 <h2>See the structure before you begin.</h2>
-                <p className="lead">Illustrative samples show entry-level through board documents, plus a biography and cover letter. They use fictional names and are not client files.</p>
+                <p className="lead">Illustrative resume samples show the document layouts we use, plus a biography and cover letter. They use fictional names and are not client files.</p>
                 <a className="btn" href="#/samples">View sample documents</a>
               </div>
             </div>
             <div className="wrap sample-grid home-samples">
               {sampleDocs.slice(0, 4).map(doc => (
-                <a href={'#/samples/' + doc.slug} key={doc.slug}>
-                  <SamplePreview doc={doc} compact />
-                </a>
+                <article key={doc.slug}>
+                  <SamplePreview doc={doc} />
+                  <p><a className="text-link" href={'#/samples/' + doc.slug}>Open full sample</a></p>
+                </article>
               ))}
             </div>
           </section>
 
-          <section className="section founder-section">
-            <div className="wrap founder">
-              <div className="founder-portrait" role="img" aria-label="Temporary placeholder for the founder photograph">
-                <span>VO</span>
-                <small>Photograph placeholder. Replace with the founder’s real portrait.</small>
-              </div>
-              <div>
-                <p className="eyebrow">Founder</p>
-                <h2>{FOUNDER_NAME}</h2>
-                <p className="founder-role">{FOUNDER_ROLE}</p>
-                <p>Victor O. leads Ascendant Career. The work is to help professionals present a career they have actually built: the roles, the decisions, and the results they can discuss with confidence. Strategy comes before wording. The document should make the next conversation easier, without claiming an outcome an employer has not decided.</p>
-                <a className="btn" href={LINKEDIN} target="_blank" rel="noreferrer">Connect on LinkedIn</a>
-              </div>
-            </div>
-          </section>
+          <LeadershipSection />
 
           <section className="section alt">
             <div className="wrap">
@@ -572,7 +577,7 @@ function App() {
                 <h2>Practical places to start.</h2>
               </div>
               <div className="resource-row">
-                <a href="#/samples"><h3>Sample resumes</h3><p>Illustrative samples from entry-level through board, plus a biography and cover letter.</p></a>
+                <a href="#/samples"><h3>Sample resumes</h3><p>Illustrative resume layouts, plus a biography and cover letter.</p></a>
                 <a href="#/faq"><h3>Frequently asked questions</h3><p>What to prepare, how revisions work, and what we do not promise.</p></a>
                 <a href="#/how-it-works"><h3>How a project runs</h3><p>The sequence from the first conversation to the final files.</p></a>
               </div>
@@ -655,7 +660,7 @@ function App() {
               </ul>
               <a className="btn" href={'#/get-started/' + detail.slug}>Get Started</a>
             </article>
-            <SamplePreview doc={sampleDocs[1]} compact />
+            <SamplePreview doc={sampleDocs[1]} />
           </div>
         </Inner>
       )}
@@ -716,7 +721,7 @@ function App() {
           <div className="sample-grid">
             {sampleDocs.map(doc => (
               <article key={doc.slug}>
-                <SamplePreview doc={doc} compact />
+                <SamplePreview doc={doc} />
                 <h3 style={{ color: '#222' }}>{doc.title}</h3>
                 <p>Fictional demonstration identity. Not a client document.</p>
                 <p><a className="text-link" href={'#/samples/' + doc.slug}>View sample</a></p>
@@ -734,7 +739,11 @@ function App() {
           <p className="disclaimer">This is a fictional demonstration document, labeled as an illustrative sample.</p>
           <SamplePreview doc={sampleDoc} />
           <p style={{ marginTop: 18 }}>
-            <a className="btn" href={sampleDoc.pdf} download>Download PDF</a>
+            {sampleDoc.kind === 'resume' && sampleDoc.resume && sampleDoc.templateId ? (
+              <button className="btn" type="button" onClick={() => downloadResumePdf(sampleDoc.title, sampleDoc.resume!, sampleDoc.templateId!)}>Download PDF</button>
+            ) : (
+              <a className="btn" href={sampleDoc.pdf} download>Download PDF</a>
+            )}
             {' '}
             <a className="text-link" href="#/samples">Back to portfolio</a>
           </p>
@@ -786,23 +795,19 @@ function App() {
       )}
 
       {page === 'team' && (
-        <Inner title="The people who write with Ascendant." kicker="Meet the Team">
-          <article className="info-card" style={{ marginBottom: 24 }}>
-            <h2>{FOUNDER_NAME}</h2>
-            <p className="role">{FOUNDER_ROLE}</p>
-            <p>Victor O. leads Ascendant Career as founder and career strategy consultant.</p>
-            <a href={LINKEDIN} target="_blank" rel="noreferrer">Connect on LinkedIn</a>
-          </article>
-          <p className="lead">
-            Each writer takes a different kind of brief. Every document is still built only from the experience the client provides.
-          </p>
-          <div className="team-grid">
-            {team.map(person => (
-              <article className="team-card" key={person.name}>
-                <span className="mono" aria-hidden="true">{person.initials}</span>
-                <h2>{person.name}</h2>
-                <p className="role">{person.role}</p>
-                <p className="bio">{person.bio}</p>
+        <Inner title="Our Leadership & Career Advisory Team" kicker="Meet the Team">
+          <p className="lead">The founder photograph is shown below. Other portrait photographs will be added when each person supplies an approved image. Proposed titles can be edited in the team listing before publication.</p>
+          <div className="leadership-grid">
+            {leadershipTeam.map(person => (
+              <article className={person.founder ? 'leader-card founder-card' : 'leader-card'} key={person.id}>
+                <LeaderPortrait person={person} />
+                {person.founder && <p className="eyebrow">Founder</p>}
+                <h3>{person.name}</h3>
+                <p className="leader-title">{person.title}</p>
+                <p>{person.bio}</p>
+                {person.linkedin && (
+                  <a className="text-link" href={person.linkedin} target="_blank" rel="noreferrer">LinkedIn profile</a>
+                )}
               </article>
             ))}
           </div>
@@ -915,7 +920,9 @@ function App() {
       </footer>
 
       {WHATSAPP_ENABLED && (
-        <a className="wa-float" href={WA_LINK} target="_blank" rel="noreferrer">WhatsApp</a>
+        <a className="wa-float" href={WA_LINK} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp">
+          <WhatsAppIcon />
+        </a>
       )}
     </div>
   );
@@ -942,19 +949,25 @@ function PackageGrid({ items }: { items: Offer[] }) {
   );
 }
 
-function SamplePreview({ doc, compact = false }: { doc: typeof sampleDocs[number]; compact?: boolean }) {
+function SamplePreview({ doc }: { doc: typeof sampleDocs[number] }) {
+  if (doc.kind === 'resume' && doc.resume && doc.templateId) {
+    return (
+      <ExpandableDocument label={doc.title}>
+        <ResumeDocument data={doc.resume} templateId={doc.templateId} sample />
+      </ExpandableDocument>
+    );
+  }
   return (
-    <article className={compact ? 'doc-sheet compact' : 'doc-sheet'} aria-label={'Illustrative sample: ' + doc.title}>
+    <article className={doc.kind === 'letter' ? 'letter-doc' : 'bio-doc'} aria-label={'Illustrative sample: ' + doc.title}>
       <p className="sample-flag">Illustrative sample · fictional identity</p>
       <div className="doc-name">{doc.name}</div>
       <div className="doc-role">{doc.headline}</div>
       <div className="doc-meta">{doc.contact}</div>
-      {doc.summary && <p className="doc-summary">{doc.summary}</p>}
       {doc.sections.map(section => (
         <div key={section.heading}>
           <h3>{section.heading}</h3>
           {section.lines.map(line => (
-            <p key={line} className={line.includes(' · ') ? 'doc-job' : 'doc-line'}>{line}</p>
+            <p key={line}>{line}</p>
           ))}
         </div>
       ))}
@@ -1089,12 +1102,7 @@ function Inner({ kicker, title, children }: { kicker: string; title: string; chi
 }
 
 function EnquiryForm({ preset }: { preset: string }) {
-  const options = [
-    ...packages.map(item => ({ value: item.slug, label: item.title })),
-    ...addonServices.map(item => ({ value: item.slug, label: item.title })),
-    ...services.filter(item => item.slug !== 'resume-writing' && item.slug !== 'cover-letter' && item.slug !== 'linkedin').map(item => ({ value: item.slug, label: item.title })),
-  ];
-  const initial = options.some(item => item.value === preset) ? preset : 'professional-resume';
+  const initial = ENQUIRY_PRESET_MAP[preset] ?? '';
   const [sent, setSent] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
@@ -1105,26 +1113,48 @@ function EnquiryForm({ preset }: { preset: string }) {
     setError('');
     const form = event.currentTarget;
     const data = new FormData(form);
-    if (String(data.get('company') ?? '').trim()) return;
-    if (data.get('privacy') !== 'on') {
-      setError('Please confirm the privacy note before sending.');
-      return;
-    }
     const name = String(data.get('name') ?? '').trim();
     const email = String(data.get('email') ?? '').trim();
     const phone = String(data.get('phone') ?? '').trim();
-    const service = options.find(item => item.value === String(data.get('service')))?.label ?? 'Service enquiry';
+    const service = String(data.get('service') ?? '').trim();
     const message = String(data.get('message') ?? '').trim();
+    const consent = data.get('privacy') === 'on';
     const fallback = MAILTO + '?subject=' + encodeURIComponent('Ascendant Career enquiry: ' + service) +
       '&body=' + encodeURIComponent(['Name: ' + name, 'Email: ' + email, 'Phone: ' + phone, 'Service: ' + service, '', message].join('\n'));
     setMailtoFallback(fallback);
+
+    if (name.length < 2) {
+      setError('Enter your full name.');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setError('Enter a valid email address.');
+      return;
+    }
+    if (!ENQUIRY_SERVICES.includes(service as typeof ENQUIRY_SERVICES[number])) {
+      setError('Choose a service from the list.');
+      return;
+    }
+    if (message.length < 10) {
+      setError('Tell us a little more about what you need.');
+      return;
+    }
+    if (!consent) {
+      setError('Please confirm the privacy statement before sending.');
+      return;
+    }
+
     setSending(true);
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), 20000);
     try {
-      const response = await fetch(FORM_ENDPOINT, {
+      const response = await fetch(enquiryFunctionUrl, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer ' + supabaseAnonKey,
+          apikey: supabaseAnonKey,
+        },
         signal: controller.signal,
         body: JSON.stringify({
           name,
@@ -1132,20 +1162,13 @@ function EnquiryForm({ preset }: { preset: string }) {
           phone,
           service,
           message,
-          _subject: 'Ascendant Career enquiry: ' + service,
-          _replyto: email,
-          _template: 'table',
-          _captcha: 'false',
+          consent,
+          company: String(data.get('company') ?? ''),
         }),
       });
-      const payload = await response.json().catch(() => null) as { success?: string | boolean; message?: string } | null;
-      const ok = response.ok && (payload?.success === true || payload?.success === 'true');
-      if (!ok) {
-        const raw = payload?.message || '';
-        const detail = /activat/i.test(raw)
-          ? 'The enquiry form is waiting for inbox activation.'
-          : (raw || 'The enquiry could not be delivered automatically.');
-        setError(detail + ' You can email ' + EMAIL + ' directly.');
+      const payload = await response.json().catch(() => null) as { ok?: boolean; error?: string } | null;
+      if (!response.ok || !payload?.ok) {
+        setError((payload?.error || 'The enquiry could not be delivered.') + ' You can email ' + EMAIL + ' directly.');
         return;
       }
       setSent(true);
@@ -1169,37 +1192,38 @@ function EnquiryForm({ preset }: { preset: string }) {
   }
 
   return (
-    <form className="form-card enquiry-form" onSubmit={onSubmit}>
+    <form className="form-card enquiry-form" onSubmit={onSubmit} noValidate>
       <h2 style={{ color: '#222', marginBottom: 0 }}>Request a service enquiry</h2>
       <div className="field-row">
-        <label>Full name *
+        <label>Full Name
           <input name="name" required autoComplete="name" maxLength={120} />
         </label>
-        <label>Email *
+        <label>Email Address
           <input name="email" type="email" required autoComplete="email" maxLength={254} />
         </label>
       </div>
       <div className="field-row">
-        <label>Phone
+        <label>Phone Number
           <input name="phone" type="tel" autoComplete="tel" maxLength={40} />
         </label>
-        <label>Service *
-          <select name="service" defaultValue={initial}>
-            {options.map(option => (
-              <option key={option.value} value={option.value}>{option.label}</option>
+        <label>Service Required
+          <select name="service" required defaultValue={initial}>
+            <option value="">Select a service</option>
+            {ENQUIRY_SERVICES.map(option => (
+              <option key={option} value={option}>{option}</option>
             ))}
           </select>
         </label>
       </div>
-      <label>What should we know? *
-        <textarea name="message" required rows={5} maxLength={2000} placeholder="Your target role, years of experience, and what you want written." />
+      <label>What Should We Know?
+        <textarea name="message" required rows={5} maxLength={2000} />
       </label>
       <label className="hp" aria-hidden="true">Company
         <input name="company" tabIndex={-1} autoComplete="off" />
       </label>
       <label className="check">
         <input type="checkbox" name="privacy" required />
-        <span>I understand this form emails my enquiry to {EMAIL}, and I will not include passwords or government ID numbers.</span>
+        <span>I understand that this form sends my enquiry to <a href={MAILTO}>{EMAIL}</a>. I will not include passwords or government identification numbers.</span>
       </label>
       {error && <p className="form-error" role="alert">{error}</p>}
       {error && mailtoFallback && <p><a href={mailtoFallback}>Open an email to {EMAIL}</a></p>}
@@ -1213,7 +1237,7 @@ function Policy({ route }: { route: string }) {
     return (
       <Inner title="Privacy notice" kicker="Company">
         <div className="prose">
-          <p>The enquiry form on this website does not save your details on our server. When you submit it, the name, email, phone, service, and message you typed are sent so they can be emailed to <a href={MAILTO}>{EMAIL}</a>. If that delivery fails, the form tells you and offers a direct email link.</p>
+          <p>When you submit the enquiry form, the name, email, phone, service, and message you typed are sent through our email service so they can be delivered to <a href={MAILTO}>{EMAIL}</a>. If that delivery fails, the form tells you and offers a direct email link.</p>
           <p>Email sent to <a href={MAILTO}>{EMAIL}</a> is read by the Ascendant team.</p>
           <p>Please do not send passwords, government identification numbers, or other information we do not need in order to write a career document.</p>
         </div>

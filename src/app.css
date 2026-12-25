@@ -342,8 +342,9 @@ a.callbar:hover { filter: brightness(0.97); }
 .checkout-panel ul, .order-tracker ol { line-height: 1.6; }
 .status-list { padding-left: 20px; }
 .sample-flag { color: #2f6a00; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
-.doc-sheet.compact { min-height: 280px; max-height: 360px; overflow: hidden; }
 .doc-sheet p { line-height: 1.5; margin-bottom: 8px; }
+.home-samples, .sample-grid { align-items: start; }
+.home-samples .resume-doc, .sample-grid .resume-doc { width: 100%; min-height: 0; }
 
 .guarantee {
   background: var(--paper);
@@ -568,12 +569,14 @@ a.callbar:hover { filter: brightness(0.97); }
   right: 18px;
   bottom: 18px;
   z-index: 50;
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
   background: #25d366;
   color: #fff;
   text-decoration: none;
-  font-weight: 800;
-  border-radius: 999px;
-  padding: 12px 16px;
+  border-radius: 50%;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
 }
 .wa-float:hover { filter: brightness(0.95); }
@@ -772,6 +775,64 @@ a.callbar:hover { filter: brightness(0.97); }
 }
 .founder-portrait small { color: #d5ddd6; max-width: 180px; }
 .founder-role { font-weight: 700; margin-bottom: 14px; }
+.leadership-section { background: #F5F7F4; }
+.leadership-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.leader-card {
+  background: #fff;
+  border: 1px solid #dfe6dc;
+  padding: 24px;
+}
+.leader-card.founder-card {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 24px;
+  background: #080A08;
+  color: #fff;
+  border-color: #080A08;
+}
+.leader-card.founder-card h3,
+.leader-card.founder-card .leader-title { color: #fff; }
+.leader-card.founder-card p { color: #d5ddd6; }
+.leader-card.founder-card .text-link { color: #7FEA00; }
+.leader-portrait {
+  min-height: 220px;
+  background: #151A17;
+  border: 1px dashed #7FEA00;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 18px;
+  color: #fff;
+  margin-bottom: 16px;
+}
+.leader-card.founder-card .leader-portrait { margin-bottom: 0; min-height: 260px; }
+.leader-portrait span {
+  font-family: "Libre Baskerville", Georgia, serif;
+  font-size: 42px;
+  color: #7FEA00;
+}
+.leader-portrait small { color: #d5ddd6; }
+.leader-portrait.has-photo {
+  padding: 0;
+  border-style: solid;
+  overflow: hidden;
+  min-height: 0;
+}
+.leader-portrait.has-photo img {
+  width: 100%;
+  height: 100%;
+  min-height: 260px;
+  object-fit: cover;
+  object-position: center 18%;
+}
+.leader-card h3 { color: #080A08; margin-bottom: 4px; }
+.leader-title { font-weight: 700; color: #2f6a00; margin-bottom: 10px; }
+.leader-card p { line-height: 1.65; }
 .resource-row {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -804,7 +865,7 @@ a.callbar:hover { filter: brightness(0.97); }
 }
 
 @media (max-width: 980px) {
-  .home-hero, .split, .founder, .final-cta-inner {
+  .home-hero, .split, .founder, .final-cta-inner, .leader-card.founder-card, .leadership-grid {
     grid-template-columns: 1fr;
   }
   .home-hero { min-height: 0; }
@@ -828,8 +889,9 @@ a.callbar:hover { filter: brightness(0.97); }
     left: auto;
     right: 12px;
     bottom: 12px;
-    padding: 10px 14px;
+    width: 54px;
+    height: 54px;
   }
-  .hero-actions { padding-bottom: 56px; }
-  .site { padding-bottom: 96px; }
+  .hero-actions { padding-bottom: 88px; }
+  .site { padding-bottom: 112px; }
 }

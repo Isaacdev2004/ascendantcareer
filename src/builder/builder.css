@@ -8,6 +8,8 @@
 .builder-main { width: min(1180px, calc(100% - 32px)); margin: 0 auto; padding: 28px 0 64px; }
 .builder-card { background: #fff; border: 1px solid #dfe6dc; padding: 24px; }
 .builder-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.template-gallery { display: grid; gap: 28px; }
+.builder-success { color: #2f6a00; font-weight: 700; }
 .builder-auth { max-width: 460px; margin: 48px auto; }
 .builder-auth label, .editor-pane label { display: grid; gap: 6px; margin-bottom: 12px; font-weight: 600; }
 .builder-auth input, .editor-pane input, .editor-pane textarea, .editor-pane select {
@@ -16,6 +18,7 @@
 .template-card, .resume-row {
   background: #fff; border: 1px solid #dfe6dc; padding: 18px; text-align: left;
 }
+.template-card .btn { margin-top: 12px; }
 .template-card h3, .resume-row h3 { color: #080A08; margin-bottom: 8px; }
 .editor-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
 .editor-pane, .preview-pane { background: #fff; border: 1px solid #dfe6dc; padding: 18px; }
@@ -25,17 +28,7 @@
   border: 1px solid #dfe6dc; padding: 8px 10px; margin-bottom: 8px; background: #F5F7F4; cursor: grab;
 }
 .repeat-block { border-top: 1px solid #e4ebe2; padding-top: 12px; margin-top: 12px; }
-.preview-sheet { background: #fff; color: #222; min-height: 720px; }
-.preview-sheet.classic h1 { font-size: 26px; letter-spacing: 0.04em; }
-.preview-sheet.executive { font-family: "Libre Baskerville", Georgia, serif; }
-.preview-sheet.compact { font-size: 13px; }
-.preview-sheet h1 { margin-bottom: 4px; color: #080A08; }
-.preview-sheet h2 {
-  font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase;
-  border-bottom: 1px solid #080A08; padding-bottom: 4px; margin: 16px 0 8px;
-}
-.preview-sheet p, .preview-sheet li { line-height: 1.45; margin: 0 0 6px; }
-.preview-meta { color: #555; font-size: 13px; margin-bottom: 12px; }
+.preview-pane .resume-doc { width: 100%; min-height: 0; }
 .builder-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
 .builder-note { font-size: 14px; line-height: 1.5; }
 .import-notes { white-space: pre-wrap; background: #F5F7F4; padding: 12px; max-height: 180px; overflow: auto; }

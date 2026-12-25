@@ -8,11 +8,17 @@ function asRecord(row: {
   data: ResumeData | null;
   updated_at: string;
 }): ResumeRecord {
+  const empty = emptyResume();
+  const raw = row.data ?? empty;
   return {
     id: row.id,
     title: row.title,
     templateId: row.template_id,
-    data: { ...emptyResume(), ...(row.data ?? {}) },
+    data: {
+      ...empty,
+      ...raw,
+      personal: { ...empty.personal, ...(raw.personal ?? {}) },
+    },
     updatedAt: row.updated_at,
   };
 }

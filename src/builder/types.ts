@@ -14,6 +14,7 @@ export type ExperienceItem = {
   start: string;
   end: string;
   current: boolean;
+  summary?: string;
   bullets: string[];
 };
 
@@ -43,6 +44,7 @@ export type ResumeData = {
     location: string;
     linkedin: string;
     website: string;
+    photo: string;
   };
   summary: string;
   experience: ExperienceItem[];
@@ -85,6 +87,7 @@ export function emptyResume(): ResumeData {
       location: '',
       linkedin: '',
       website: '',
+      photo: '',
     },
     summary: '',
     experience: [],
