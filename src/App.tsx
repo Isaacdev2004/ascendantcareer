@@ -2,13 +2,11 @@ import { FormEvent, ReactNode, useEffect, useMemo, useState } from 'react';
 import { ChevronDown, Menu, X } from 'lucide-react';
 import './app.css';
 
-const PHONE_DISPLAY = '+1 (618) 328-1534';
-const PHONE_TEL = '+16183281534';
-const TEXT_LINK = 'sms:+16183281534';
 const WA_DISPLAY = '+1 (618) 440-6067';
 const WA_LINK = 'https://wa.me/16184406067';
 const EMAIL = 'contact@ascendantcareer.com';
 const MAILTO = 'mailto:contact@ascendantcareer.com';
+const LINKEDIN = 'https://www.linkedin.com/in/vickotty/';
 
 const team = [
   {
@@ -213,7 +211,7 @@ const industries = [
   ['Non-profit', 'Program and development work.'],
 ];
 
-const faqs = [
+const faqs: [string, ReactNode][] = [
   [
     'Will a new résumé guarantee interviews or a job?',
     'No. Our work focuses on the clarity and presentation of your career materials. Hiring decisions, interviews, referrals and compensation are outside our control.',
@@ -224,7 +222,7 @@ const faqs = [
   ],
   [
     'How do I reach you?',
-    `Call or text ${PHONE_DISPLAY}. Email ${EMAIL}. For WhatsApp, message ${WA_DISPLAY}. The form on this site opens a WhatsApp message so you can send your request directly.`,
+    <>Email <a href={MAILTO}>{EMAIL}</a>. For WhatsApp, message <a href={WA_LINK} target="_blank" rel="noreferrer">{WA_DISPLAY}</a>. The form on this site opens a WhatsApp message so you can send your request directly.</>,
   ],
   [
     'Can I request changes after delivery?',
@@ -242,7 +240,7 @@ const faqs = [
 
 const steps = [
   ['01', 'Choose a service', 'Tell us whether you need a resume, a letter, a LinkedIn profile, or a preparation session.'],
-  ['02', 'Talk with us', 'Call, text, or WhatsApp. We ask about your experience and the role you want.'],
+  ['02', 'Talk with us', 'Email or WhatsApp. We ask about your experience and the role you want.'],
   ['03', 'Agree the scope', 'You receive the price, turnaround, and revision terms before any work starts.'],
   ['04', 'Review the draft', 'We write from what you shared. You tell us what to adjust.'],
   ['05', 'Receive your files', 'Resume work is delivered in Word and PDF. Other services are delivered in the format we agreed.'],
@@ -257,7 +255,6 @@ function App() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState('');
   const [faqOpen, setFaqOpen] = useState(0);
-  const [reviewIndex, setReviewIndex] = useState(0);
 
   useEffect(() => {
     const onHash = () => {
@@ -268,13 +265,6 @@ function App() {
     };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
-  }, []);
-
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      setReviewIndex(current => (current + 1) % testimonials.length);
-    }, 7000);
-    return () => window.clearInterval(timer);
   }, []);
 
   const serviceSlug = route.startsWith('services/') ? route.split('/')[1] : '';
@@ -305,11 +295,6 @@ function App() {
     );
     go(hit ? 'services/' + hit.slug : 'services');
   }
-
-  const shownReviews = [
-    testimonials[reviewIndex],
-    testimonials[(reviewIndex + 1) % testimonials.length],
-  ];
 
   return (
     <div className="site">
@@ -367,80 +352,94 @@ function App() {
         </div>
       </header>
 
-      <a className="callbar" href={'tel:' + PHONE_TEL}>Tap here to call us now!</a>
       <div className="reach">
-        <a href={TEXT_LINK}>Text {PHONE_DISPLAY}</a>
         <a href={MAILTO}>{EMAIL}</a>
         <a href={WA_LINK} target="_blank" rel="noreferrer">WhatsApp {WA_DISPLAY}</a>
       </div>
 
       {page === 'home' && (
         <>
-          <section className="hero">
-            <img className="hero-mark" src="/mark.png" alt="" />
-            <div className="hero-reviews">
-              {shownReviews.map(item => (
-                <article className="review-card" key={item.name}>
-                  <p>“{item.quote}”</p>
-                  <strong>{item.name}</strong>
-                  <span>{item.role}</span>
-                </article>
-              ))}
-            </div>
-            <div className="hero-caption">
-              <h1>Work with a resume writing service that starts from your real experience.</h1>
-              <p>
-                Ascendant Career Services writes resumes, cover letters, and LinkedIn profiles
-                for the roles you are actually pursuing. Call, text, or WhatsApp to get started.
+          <section className="home-hero">
+            <div className="home-hero-copy">
+              <p className="eyebrow">Ascendant Career</p>
+              <h1>Your Experience Deserves a Stronger Professional Story.</h1>
+              <p className="hero-support">
+                Professional resume writing, executive branding and strategic career solutions designed to help ambitious professionals communicate their value and pursue their next opportunity.
               </p>
-              <a className="btn" href="#/get-started">Get Started</a>
+              <div className="hero-actions">
+                <a className="btn" href="#/services">Explore Our Services</a>
+                <a className="btn btn-light" href="#/get-started">Build Your Resume</a>
+              </div>
+            </div>
+            <div className="home-hero-photo">
+              <img src="/photos/hero.jpg" alt="A senior professional seated in a modern office" />
+            </div>
+          </section>
+
+          <section className="trust-band">
+            <div className="wrap trust-grid">
+              <article>
+                <strong>Written from your record</strong>
+                <span>Every document uses the experience, education, and results you provide.</span>
+              </article>
+              <article>
+                <strong>Scope before work</strong>
+                <span>Price, timing, and revisions are agreed before a project begins.</span>
+              </article>
+              <article>
+                <strong>Direct contact</strong>
+                <span>Reach the team by email or WhatsApp. No ticket queue.</span>
+              </article>
+              <article>
+                <strong>Editable delivery</strong>
+                <span>Finished resumes are provided in Word and PDF.</span>
+              </article>
             </div>
           </section>
 
           <section className="section">
             <div className="wrap">
-              <PackageGrid />
-              <p className="price-note">
-                Price, turnaround, and revisions are confirmed on your call before any work begins.
-                We do not publish a rate that might not match your documents.
-              </p>
+              <div className="section-head">
+                <p className="eyebrow">Services</p>
+                <h2>Career documents and strategy, written with care.</h2>
+              </div>
+              <div className="service-overview">
+                {services.map(service => (
+                  <a className="service-tile" href={'#/services/' + service.slug} key={service.slug}>
+                    <h3>{service.title}</h3>
+                    <p>{service.summary}</p>
+                  </a>
+                ))}
+              </div>
+              <a className="text-link" href="#/services">View all services</a>
             </div>
           </section>
 
-          <section className="guarantee">
-            <img className="mark-badge" src="/mark.png" alt="" />
-            <h2>Our writing is revised until the agreed draft is right.</h2>
-            <p>Not satisfied with the document we agreed to write? Tell us during the revision window and we will correct it.</p>
-            <a className="btn" href="#/why-us">Learn more</a>
-          </section>
-
-          <section className="section">
-            <div className="wrap help-grid">
-              {[
-                ['cover-letter', 'Cover Letter Help', 'Need a letter for a specific role? We write it from the experience you share.'],
-                ['linkedin', 'LinkedIn Profiles', 'We prepare the copy. You paste it into your profile. No password required.'],
-                ['interview-prep', 'Interview Preparation', 'Practice the examples you already have so they are easier to explain.'],
-                ['career-coaching', 'Career Coaching', 'A working session on direction, priorities, and which documents to write first.'],
-              ].map(item => (
-                <a className="help-card" href={'#/services/' + item[0]} key={item[0]}>
-                  <img src="/mark.png" alt="" />
-                  <h3>{item[1]}</h3>
-                  <p>{item[2]}</p>
-                </a>
-              ))}
+          <section className="section alt">
+            <div className="wrap split">
+              <img src="/photos/leadership.jpg" alt="A business leader in a contemporary office" />
+              <div>
+                <p className="eyebrow">Who we serve</p>
+                <h2>Professionals preparing for a more senior next step.</h2>
+                <p className="lead">We write for people whose experience deserves a clearer presentation. These are career directions, not a list of employers or partnerships.</p>
+                <div className="serve-list">
+                  <article><h3>Executives and senior leaders</h3><p>Directors, vice presidents, and leaders whose scope needs a precise narrative.</p></article>
+                  <article><h3>Career changers</h3><p>Professionals moving fields who need transferable experience made visible.</p></article>
+                  <article><h3>Early-career candidates</h3><p>Graduates and early professionals building a first serious resume.</p></article>
+                  <article><h3>Specialists and managers</h3><p>People in technology, healthcare, finance, education, operations, and non-profit work.</p></article>
+                </div>
+              </div>
             </div>
-          </section>
-
-          <section className="section" style={{ background: '#f7f7f7' }}>
-            <div className="wrap">
-              <div className="center">
-                <h2>Career documents for the work you do.</h2>
-                <p className="lead">These are fields we write for. They are not client lists, partnerships, or employer endorsements.</p>
+            <div className="wrap industry-block">
+              <img className="section-photo" src="/photos/office.jpg" alt="Professionals talking in a modern office lounge" />
+              <div className="section-head">
+                <p className="eyebrow">Industries</p>
+                <h2>Career documents for the fields people actually work in.</h2>
+                <p className="lead">These are general sectors, not a list of employers or partnerships.</p>
               </div>
               <div className="industry-grid">
                 {industries.map(item => (
                   <article className="industry-card" key={item[0]}>
-                    <span>FIELD</span>
                     <h3>{item[0]}</h3>
                     <p>{item[1]}</p>
                   </article>
@@ -450,27 +449,75 @@ function App() {
           </section>
 
           <section className="section">
-            <div className="wrap why">
-              <div className="why-visual">
-                <img src="/logo.png" alt="Ascendant" />
-              </div>
+            <div className="wrap split reverse">
               <div>
-                <h2>Why choose Ascendant?</h2>
-                <ul>
-                  <li>Resumes, letters, bios, and LinkedIn copy are written from information you provide.</li>
-                  <li>We do not invent employers, job titles, degrees, or results.</li>
-                  <li>You approve the price and the revision terms before work starts.</li>
-                  <li>You can call, text, or WhatsApp a person, not a ticket queue.</li>
-                  <li>A finished resume is delivered in Word and PDF.</li>
-                  <li>Nothing on this site is a promise of interviews, offers, or salary.</li>
+                <p className="eyebrow">Why Ascendant Career</p>
+                <h2>A consultancy standard for how your story is told.</h2>
+                <ul className="why-list">
+                  <li>Documents are written from information you provide. We do not invent employers, titles, degrees, or results.</li>
+                  <li>You approve the price and revision terms before work starts.</li>
+                  <li>Resume, cover letter, LinkedIn, biography, and interview preparation can be planned together.</li>
+                  <li>Nothing on this site promises interviews, offers, or a salary.</li>
                 </ul>
+                <a className="btn" href="#/why-us">Why clients choose us</a>
+              </div>
+              <img src="/photos/meeting.jpg" alt="Senior professionals in an executive office meeting" />
+            </div>
+          </section>
+
+          <section className="section alt">
+            <div className="wrap">
+              <div className="section-head">
+                <p className="eyebrow">How it works</p>
+                <h2>A clear sequence from first conversation to final file.</h2>
+              </div>
+              <img className="section-photo" src="/photos/consult.jpg" alt="A career consultation reviewing documents at a conference table" />
+              <div className="process-row">
+                {steps.map(step => (
+                  <article key={step[0]}>
+                    <span>{step[0]}</span>
+                    <h3>{step[1]}</h3>
+                    <p>{step[2]}</p>
+                  </article>
+                ))}
               </div>
             </div>
           </section>
 
-          <section className="section" style={{ background: '#f7f7f7' }}>
+          <section className="section">
+            <div className="wrap split">
+              <img src="/photos/resume.jpg" alt="A professional reviewing a resume during a career consultation" />
+              <div>
+                <p className="eyebrow">Resume portfolio</p>
+                <h2>See the structure before you begin.</h2>
+                <p className="lead">Sample layouts show how a resume and cover letter can be organized. They use placeholders, not a client’s career, and they are not a promise of interviews or employment.</p>
+                <a className="btn" href="#/samples">View sample documents</a>
+              </div>
+            </div>
+          </section>
+
+          <section className="section founder-section">
+            <div className="wrap founder">
+              <div className="founder-portrait" role="img" aria-label="Temporary placeholder for the founder photograph">
+                <span>VO</span>
+                <small>Photograph placeholder. Replace with the founder’s real portrait.</small>
+              </div>
+              <div>
+                <p className="eyebrow">Founder</p>
+                <h2>Victor O.</h2>
+                <p className="founder-role">Founder & Career Strategy Consultant</p>
+                <p>Victor O. leads Ascendant Career. The work is to help professionals present a career they have actually built: the roles, the decisions, and the results they can discuss with confidence. Strategy comes before wording. The document should make the next conversation easier, without claiming an outcome an employer has not decided.</p>
+                <a className="btn" href={LINKEDIN} target="_blank" rel="noreferrer">Connect on LinkedIn</a>
+              </div>
+            </div>
+          </section>
+
+          <section className="section alt">
             <div className="wrap">
-              <h2>What clients have shared</h2>
+              <div className="section-head">
+                <p className="eyebrow">Testimonials</p>
+                <h2>What clients have shared</h2>
+              </div>
               <div className="quote-grid">
                 {testimonials.map(item => (
                   <blockquote className="quote" key={item.name}>
@@ -486,13 +533,42 @@ function App() {
           </section>
 
           <section className="section">
+            <div className="wrap">
+              <div className="section-head">
+                <p className="eyebrow">Career resources</p>
+                <h2>Practical places to start.</h2>
+              </div>
+              <div className="resource-row">
+                <a href="#/samples"><h3>Sample resumes</h3><p>Illustrative layouts for a resume and a cover letter.</p></a>
+                <a href="#/faq"><h3>Frequently asked questions</h3><p>What to prepare, how revisions work, and what we do not promise.</p></a>
+                <a href="#/how-it-works"><h3>How a project runs</h3><p>The sequence from the first conversation to the final files.</p></a>
+              </div>
+            </div>
+          </section>
+
+          <section className="section alt">
             <div className="wrap home-faq">
               <div>
+                <p className="eyebrow">FAQs</p>
                 <h2>Questions, answered.</h2>
-                <p>If you still need a person, call or text {PHONE_DISPLAY}.</p>
-                <a className="btn" href="#/get-started">Get Started</a>
+                <p>If you still need a person, email <a href={MAILTO}>{EMAIL}</a> or message us on WhatsApp.</p>
+                <a className="btn" href="#/get-started">Build Your Resume</a>
               </div>
               <FaqList faqOpen={faqOpen} setFaqOpen={setFaqOpen} />
+            </div>
+          </section>
+
+          <section className="final-cta">
+            <div className="wrap final-cta-inner">
+              <div>
+                <p className="eyebrow">Contact</p>
+                <h2>Start with a stronger professional story.</h2>
+                <p>Email <a href={MAILTO}>{EMAIL}</a> or WhatsApp <a href={WA_LINK} target="_blank" rel="noreferrer">{WA_DISPLAY}</a>.</p>
+              </div>
+              <div className="hero-actions">
+                <a className="btn" href="#/get-started">Build Your Resume</a>
+                <a className="btn btn-light" href="#/contact">Contact</a>
+              </div>
             </div>
           </section>
         </>
@@ -556,7 +632,7 @@ function App() {
             </article>
             <article className="info-card">
               <h3>A person answers</h3>
-              <p>Call or text {PHONE_DISPLAY}. Email {EMAIL}. WhatsApp {WA_DISPLAY}.</p>
+              <p>Email <a href={MAILTO}>{EMAIL}</a>. WhatsApp <a href={WA_LINK} target="_blank" rel="noreferrer">{WA_DISPLAY}</a>.</p>
             </article>
             <article className="info-card">
               <h3>No job promise</h3>
@@ -615,7 +691,7 @@ function App() {
               We are not a recruitment agency. We do not submit applications for you, and we do not promise that an employer will call.
             </p>
             <p>
-              The fastest way to reach us is a call or text at {PHONE_DISPLAY}, an email to {EMAIL}, or WhatsApp at {WA_DISPLAY}.
+              The fastest way to reach us is an email to <a href={MAILTO}>{EMAIL}</a>, or WhatsApp at <a href={WA_LINK} target="_blank" rel="noreferrer">{WA_DISPLAY}</a>.
             </p>
             <p><a className="btn" href="#/team">Meet the team</a></p>
             <a className="btn" href="#/contact">Contact Us</a>
@@ -639,19 +715,16 @@ function App() {
             ))}
           </div>
           <p className="disclaimer">
-            Questions for the team can go to <a href={MAILTO}>{EMAIL}</a>, a call or text at {PHONE_DISPLAY}, or WhatsApp at {WA_DISPLAY}.
+            Questions for the team can go to <a href={MAILTO}>{EMAIL}</a> or WhatsApp at <a href={WA_LINK} target="_blank" rel="noreferrer">{WA_DISPLAY}</a>.
           </p>
         </Inner>
       )}
 
       {page === 'contact' && (
-        <Inner title="Call, text, email, or send a note." kicker="Contact Us">
+        <Inner title="Email, WhatsApp, or send a note." kicker="Contact Us">
           <div className="contact-layout">
             <div className="contact-card">
-              <h3>Call or text</h3>
-              <a className="big" href={'tel:' + PHONE_TEL}>{PHONE_DISPLAY}</a>
-              <a href={TEXT_LINK}>Send a text message</a>
-              <h3 style={{ marginTop: 22 }}>Email</h3>
+              <h3>Email</h3>
               <a className="big" href={MAILTO}>{EMAIL}</a>
               <h3 style={{ marginTop: 22 }}>WhatsApp</h3>
               <a className="big" href={WA_LINK} target="_blank" rel="noreferrer">{WA_DISPLAY}</a>
@@ -666,9 +739,7 @@ function App() {
         <Inner title="Tell us what you need written." kicker="Get Started">
           <div className="form-layout">
             <div className="contact-card">
-              <h3>Prefer to talk now?</h3>
-              <a className="big" href={'tel:' + PHONE_TEL}>{PHONE_DISPLAY}</a>
-              <p>That number is for calls and texts.</p>
+              <h3>Prefer to write first?</h3>
               <h3>Email</h3>
               <a className="big" href={MAILTO}>{EMAIL}</a>
               <h3>WhatsApp</h3>
@@ -693,9 +764,9 @@ function App() {
           <div>
             <a className="foot-brand" href="#/"><img src="/logo.png" alt="Ascendant" /></a>
             <p>Resumes, cover letters, LinkedIn profiles, and interview preparation written from your experience.</p>
-            <p><a href={'tel:' + PHONE_TEL}>Call or text {PHONE_DISPLAY}</a></p>
             <p><a href={MAILTO}>{EMAIL}</a></p>
             <p><a href={WA_LINK} target="_blank" rel="noreferrer">WhatsApp {WA_DISPLAY}</a></p>
+            <p><a href={LINKEDIN} target="_blank" rel="noreferrer">Founder on LinkedIn</a></p>
           </div>
           <div>
             <h3>Our Services</h3>
@@ -856,7 +927,7 @@ function EnquiryForm({ preset }: { preset: string }) {
         <h2>Your message is ready in WhatsApp.</h2>
         <p>Press send in WhatsApp to deliver it to {WA_DISPLAY}. If the window did not open, use the link below.</p>
         <p><a href={sentLink} target="_blank" rel="noreferrer">Open WhatsApp</a></p>
-        <p>You can also email <a href={MAILTO}>{EMAIL}</a>, or call or text <a href={'tel:' + PHONE_TEL}>{PHONE_DISPLAY}</a>.</p>
+        <p>You can also email <a href={MAILTO}>{EMAIL}</a>.</p>
       </div>
     );
   }
@@ -902,8 +973,8 @@ function Policy({ route }: { route: string }) {
     return (
       <Inner title="Privacy notice" kicker="Company">
         <div className="prose">
-          <p>The enquiry form on this website does not save your details on our server. When you submit it, your browser opens WhatsApp with the name, email, phone, service, and message you typed, so you can send that message to {WA_DISPLAY}.</p>
-          <p>If you call or text {PHONE_DISPLAY}, your phone provider handles that communication the way it handles any other call or text. Email sent to {EMAIL} is read by the Ascendant team.</p>
+          <p>The enquiry form on this website does not save your details on our server. When you submit it, your browser opens WhatsApp with the name, email, phone, service, and message you typed, so you can send that message to <a href={WA_LINK} target="_blank" rel="noreferrer">{WA_DISPLAY}</a>.</p>
+          <p>Email sent to <a href={MAILTO}>{EMAIL}</a> is read by the Ascendant team. WhatsApp messages sent to <a href={WA_LINK} target="_blank" rel="noreferrer">{WA_DISPLAY}</a> are handled the same way.</p>
           <p>Please do not send passwords, government identification numbers, or other information we do not need in order to write a career document.</p>
         </div>
       </Inner>
