@@ -1,12 +1,17 @@
 import { FormEvent, ReactNode, useEffect, useMemo, useState } from 'react';
 import { ChevronDown, Menu, X } from 'lucide-react';
 import './app.css';
-
-const WA_DISPLAY = '+1 (618) 440-6067';
-const WA_LINK = 'https://wa.me/16184406067';
-const EMAIL = 'contact@ascendantcareer.com';
-const MAILTO = 'mailto:contact@ascendantcareer.com';
-const LINKEDIN = 'https://www.linkedin.com/in/vickotty/';
+import {
+  EMAIL,
+  FORM_ENDPOINT,
+  FOUNDER_NAME,
+  FOUNDER_ROLE,
+  LINKEDIN,
+  MAILTO,
+  WA_DISPLAY,
+  WA_LINK,
+  WHATSAPP_ENABLED,
+} from './site';
 
 const team = [
   {
@@ -211,6 +216,15 @@ const industries = [
   ['Non-profit', 'Program and development work.'],
 ];
 
+const careerLevels = [
+  ['Entry-level', 'Graduates and early professionals building a first serious resume.'],
+  ['Professional', 'Specialists and individual contributors with an established work history.'],
+  ['Management', 'Managers whose scope includes people, delivery, or operations.'],
+  ['Director / Executive', 'Directors and senior leaders whose remit needs a precise narrative.'],
+  ['VP / C-Suite', 'Vice presidents and C-suite leaders presenting enterprise-level work.'],
+  ['Board', 'Board candidates presenting governance, oversight, and leadership service.'],
+];
+
 const faqs: [string, ReactNode][] = [
   [
     'Will a new résumé guarantee interviews or a job?',
@@ -222,7 +236,7 @@ const faqs: [string, ReactNode][] = [
   ],
   [
     'How do I reach you?',
-    <>Email <a href={MAILTO}>{EMAIL}</a>. For WhatsApp, message <a href={WA_LINK} target="_blank" rel="noreferrer">{WA_DISPLAY}</a>. The form on this site opens a WhatsApp message so you can send your request directly.</>,
+    <>Email <a href={MAILTO}>{EMAIL}</a>. You can also use the enquiry form on this site. The form is set up to email that inbox. If a submission cannot be delivered, the form will say so and give you a direct email link.</>,
   ],
   [
     'Can I request changes after delivery?',
@@ -240,7 +254,7 @@ const faqs: [string, ReactNode][] = [
 
 const steps = [
   ['01', 'Choose a service', 'Tell us whether you need a resume, a letter, a LinkedIn profile, or a preparation session.'],
-  ['02', 'Talk with us', 'Email or WhatsApp. We ask about your experience and the role you want.'],
+  ['02', 'Talk with us', 'Email us or send the enquiry form. We ask about your experience and the role you want.'],
   ['03', 'Agree the scope', 'You receive the price, turnaround, and revision terms before any work starts.'],
   ['04', 'Review the draft', 'We write from what you shared. You tell us what to adjust.'],
   ['05', 'Receive your files', 'Resume work is delivered in Word and PDF. Other services are delivered in the format we agreed.'],
@@ -344,6 +358,7 @@ function App() {
               </div>
             </div>
             <a className="btn header-cta" href="#/get-started">Get Started</a>
+            <a className="btn header-cta" href={MAILTO}>Contact Us</a>
             <form className="search" onSubmit={onSearch} role="search">
               <input name="q" aria-label="Search services" placeholder="Search…" />
               <button type="submit" aria-label="Search">⌕</button>
@@ -354,7 +369,10 @@ function App() {
 
       <div className="reach">
         <a href={MAILTO}>{EMAIL}</a>
-        <a href={WA_LINK} target="_blank" rel="noreferrer">WhatsApp {WA_DISPLAY}</a>
+        {WHATSAPP_ENABLED && (
+          <a href={WA_LINK} target="_blank" rel="noreferrer">WhatsApp {WA_DISPLAY}</a>
+        )}
+        <a href={LINKEDIN} target="_blank" rel="noreferrer">Founder on LinkedIn</a>
       </div>
 
       {page === 'home' && (
@@ -364,7 +382,7 @@ function App() {
               <p className="eyebrow">Ascendant Career</p>
               <h1>Your Experience Deserves a Stronger Professional Story.</h1>
               <p className="hero-support">
-                Professional resume writing, executive branding and strategic career solutions designed to help ambitious professionals communicate their value and pursue their next opportunity.
+                Professional resume writing, executive branding and strategic career solutions designed to help ambitious professionals communicate their value.
               </p>
               <div className="hero-actions">
                 <a className="btn" href="#/services">Explore Our Services</a>
@@ -377,30 +395,33 @@ function App() {
           </section>
 
           <section className="trust-band">
-            <div className="wrap trust-grid">
-              <article>
-                <strong>Written from your record</strong>
-                <span>Every document uses the experience, education, and results you provide.</span>
-              </article>
-              <article>
-                <strong>Scope before work</strong>
-                <span>Price, timing, and revisions are agreed before a project begins.</span>
-              </article>
-              <article>
-                <strong>Direct contact</strong>
-                <span>Reach the team by email or WhatsApp. No ticket queue.</span>
-              </article>
-              <article>
-                <strong>Editable delivery</strong>
-                <span>Finished resumes are provided in Word and PDF.</span>
-              </article>
+            <div className="wrap">
+              <p className="eyebrow">Professional credibility</p>
+              <div className="trust-grid">
+                <article>
+                  <strong>Written from your record</strong>
+                  <span>Every document uses the experience, education, and results you provide.</span>
+                </article>
+                <article>
+                  <strong>Scope before work</strong>
+                  <span>Price, timing, and revisions are agreed before a project begins.</span>
+                </article>
+                <article>
+                  <strong>Direct contact</strong>
+                  <span>Reach the team by email at {EMAIL}. No ticket queue.</span>
+                </article>
+                <article>
+                  <strong>Editable delivery</strong>
+                  <span>Finished resumes are provided in Word and PDF.</span>
+                </article>
+              </div>
             </div>
           </section>
 
           <section className="section">
             <div className="wrap">
               <div className="section-head">
-                <p className="eyebrow">Services</p>
+                <p className="eyebrow">Services overview</p>
                 <h2>Career documents and strategy, written with care.</h2>
               </div>
               <div className="service-overview">
@@ -417,16 +438,15 @@ function App() {
 
           <section className="section alt">
             <div className="wrap split">
-              <img src="/photos/leadership.jpg" alt="A business leader in a contemporary office" />
+              <img src="/photos/executive.jpg" alt="An executive standing in a professional office" />
               <div>
-                <p className="eyebrow">Who we serve</p>
-                <h2>Professionals preparing for a more senior next step.</h2>
-                <p className="lead">We write for people whose experience deserves a clearer presentation. These are career directions, not a list of employers or partnerships.</p>
+                <p className="eyebrow">Career-level categories</p>
+                <h2>Documents matched to the level of the next role.</h2>
+                <p className="lead">We write for people whose experience deserves a clearer presentation. These are career levels, not a list of employers or partnerships.</p>
                 <div className="serve-list">
-                  <article><h3>Executives and senior leaders</h3><p>Directors, vice presidents, and leaders whose scope needs a precise narrative.</p></article>
-                  <article><h3>Career changers</h3><p>Professionals moving fields who need transferable experience made visible.</p></article>
-                  <article><h3>Early-career candidates</h3><p>Graduates and early professionals building a first serious resume.</p></article>
-                  <article><h3>Specialists and managers</h3><p>People in technology, healthcare, finance, education, operations, and non-profit work.</p></article>
+                  {careerLevels.map(item => (
+                    <article key={item[0]}><h3>{item[0]}</h3><p>{item[1]}</p></article>
+                  ))}
                 </div>
               </div>
             </div>
@@ -451,7 +471,7 @@ function App() {
           <section className="section">
             <div className="wrap split reverse">
               <div>
-                <p className="eyebrow">Why Ascendant Career</p>
+                <p className="eyebrow">Why Choose Ascendant Career</p>
                 <h2>A consultancy standard for how your story is told.</h2>
                 <ul className="why-list">
                   <li>Documents are written from information you provide. We do not invent employers, titles, degrees, or results.</li>
@@ -461,14 +481,14 @@ function App() {
                 </ul>
                 <a className="btn" href="#/why-us">Why clients choose us</a>
               </div>
-              <img src="/photos/meeting.jpg" alt="Senior professionals in an executive office meeting" />
+              <img src="/photos/boardroom.jpg" alt="A senior leadership meeting in a modern boardroom" />
             </div>
           </section>
 
           <section className="section alt">
             <div className="wrap">
               <div className="section-head">
-                <p className="eyebrow">How it works</p>
+                <p className="eyebrow">Our working process</p>
                 <h2>A clear sequence from first conversation to final file.</h2>
               </div>
               <img className="section-photo" src="/photos/consult.jpg" alt="A career consultation reviewing documents at a conference table" />
@@ -504,8 +524,8 @@ function App() {
               </div>
               <div>
                 <p className="eyebrow">Founder</p>
-                <h2>Victor O.</h2>
-                <p className="founder-role">Founder & Career Strategy Consultant</p>
+                <h2>{FOUNDER_NAME}</h2>
+                <p className="founder-role">{FOUNDER_ROLE}</p>
                 <p>Victor O. leads Ascendant Career. The work is to help professionals present a career they have actually built: the roles, the decisions, and the results they can discuss with confidence. Strategy comes before wording. The document should make the next conversation easier, without claiming an outcome an employer has not decided.</p>
                 <a className="btn" href={LINKEDIN} target="_blank" rel="noreferrer">Connect on LinkedIn</a>
               </div>
@@ -551,8 +571,8 @@ function App() {
               <div>
                 <p className="eyebrow">FAQs</p>
                 <h2>Questions, answered.</h2>
-                <p>If you still need a person, email <a href={MAILTO}>{EMAIL}</a> or message us on WhatsApp.</p>
-                <a className="btn" href="#/get-started">Build Your Resume</a>
+                <p>If you still need a person, email <a href={MAILTO}>{EMAIL}</a>.</p>
+                <a className="btn" href={MAILTO}>Contact Us</a>
               </div>
               <FaqList faqOpen={faqOpen} setFaqOpen={setFaqOpen} />
             </div>
@@ -563,11 +583,11 @@ function App() {
               <div>
                 <p className="eyebrow">Contact</p>
                 <h2>Start with a stronger professional story.</h2>
-                <p>Email <a href={MAILTO}>{EMAIL}</a> or WhatsApp <a href={WA_LINK} target="_blank" rel="noreferrer">{WA_DISPLAY}</a>.</p>
+                <p>Email <a href={MAILTO}>{EMAIL}</a>. Founder LinkedIn: <a href={LINKEDIN} target="_blank" rel="noreferrer">{FOUNDER_NAME}</a>.</p>
               </div>
               <div className="hero-actions">
                 <a className="btn" href="#/get-started">Build Your Resume</a>
-                <a className="btn btn-light" href="#/contact">Contact</a>
+                <a className="btn btn-light" href={MAILTO}>Contact Us</a>
               </div>
             </div>
           </section>
@@ -632,7 +652,7 @@ function App() {
             </article>
             <article className="info-card">
               <h3>A person answers</h3>
-              <p>Email <a href={MAILTO}>{EMAIL}</a>. WhatsApp <a href={WA_LINK} target="_blank" rel="noreferrer">{WA_DISPLAY}</a>.</p>
+              <p>Email <a href={MAILTO}>{EMAIL}</a>.</p>
             </article>
             <article className="info-card">
               <h3>No job promise</h3>
@@ -691,10 +711,10 @@ function App() {
               We are not a recruitment agency. We do not submit applications for you, and we do not promise that an employer will call.
             </p>
             <p>
-              The fastest way to reach us is an email to <a href={MAILTO}>{EMAIL}</a>, or WhatsApp at <a href={WA_LINK} target="_blank" rel="noreferrer">{WA_DISPLAY}</a>.
+              The fastest way to reach us is an email to <a href={MAILTO}>{EMAIL}</a>.
             </p>
             <p><a className="btn" href="#/team">Meet the team</a></p>
-            <a className="btn" href="#/contact">Contact Us</a>
+            <a className="btn" href={MAILTO}>Contact Us</a>
           </div>
         </Inner>
       )}
@@ -715,20 +735,27 @@ function App() {
             ))}
           </div>
           <p className="disclaimer">
-            Questions for the team can go to <a href={MAILTO}>{EMAIL}</a> or WhatsApp at <a href={WA_LINK} target="_blank" rel="noreferrer">{WA_DISPLAY}</a>.
+            Questions for the team can go to <a href={MAILTO}>{EMAIL}</a>.
           </p>
         </Inner>
       )}
 
       {page === 'contact' && (
-        <Inner title="Email, WhatsApp, or send a note." kicker="Contact Us">
+        <Inner title="Email us or send a note." kicker="Contact Us">
           <div className="contact-layout">
             <div className="contact-card">
               <h3>Email</h3>
               <a className="big" href={MAILTO}>{EMAIL}</a>
-              <h3 style={{ marginTop: 22 }}>WhatsApp</h3>
-              <a className="big" href={WA_LINK} target="_blank" rel="noreferrer">{WA_DISPLAY}</a>
-              <p>Use the form if you would rather start with a few details. It opens WhatsApp with your message ready to send. You can also email {EMAIL} directly.</p>
+              <h3 style={{ marginTop: 22 }}>Founder</h3>
+              <p>{FOUNDER_NAME}, {FOUNDER_ROLE}</p>
+              <a href={LINKEDIN} target="_blank" rel="noreferrer">Connect on LinkedIn</a>
+              {WHATSAPP_ENABLED && (
+                <>
+                  <h3 style={{ marginTop: 22 }}>WhatsApp</h3>
+                  <a className="big" href={WA_LINK} target="_blank" rel="noreferrer">{WA_DISPLAY}</a>
+                </>
+              )}
+              <p>Use the form if you would rather start with a few details. It is set up to email {EMAIL}. If delivery fails, you can write to that address directly.</p>
             </div>
             <EnquiryForm preset="" />
           </div>
@@ -742,9 +769,13 @@ function App() {
               <h3>Prefer to write first?</h3>
               <h3>Email</h3>
               <a className="big" href={MAILTO}>{EMAIL}</a>
-              <h3>WhatsApp</h3>
-              <a className="big" href={WA_LINK} target="_blank" rel="noreferrer">{WA_DISPLAY}</a>
-              <p>After you submit the form, WhatsApp opens so you can send the enquiry yourself. This page does not store the form on a server.</p>
+              {WHATSAPP_ENABLED && (
+                <>
+                  <h3>WhatsApp</h3>
+                  <a className="big" href={WA_LINK} target="_blank" rel="noreferrer">{WA_DISPLAY}</a>
+                </>
+              )}
+              <p>The form is set up to email {EMAIL}. This page does not store the form on our server. If a submission cannot be delivered, the form will say so.</p>
             </div>
             <EnquiryForm preset={preset} />
           </div>
@@ -765,7 +796,9 @@ function App() {
             <a className="foot-brand" href="#/"><img src="/logo.png" alt="Ascendant" /></a>
             <p>Resumes, cover letters, LinkedIn profiles, and interview preparation written from your experience.</p>
             <p><a href={MAILTO}>{EMAIL}</a></p>
-            <p><a href={WA_LINK} target="_blank" rel="noreferrer">WhatsApp {WA_DISPLAY}</a></p>
+            {WHATSAPP_ENABLED && (
+              <p><a href={WA_LINK} target="_blank" rel="noreferrer">WhatsApp {WA_DISPLAY}</a></p>
+            )}
             <p><a href={LINKEDIN} target="_blank" rel="noreferrer">Founder on LinkedIn</a></p>
           </div>
           <div>
@@ -791,7 +824,7 @@ function App() {
               <li><a href="#/about">Our Story</a></li>
               <li><a href="#/team">Meet the Team</a></li>
               <li><a href="#/why-us">Why Us</a></li>
-              <li><a href="#/contact">Contact Us</a></li>
+              <li><a href={MAILTO}>Contact Us</a></li>
               <li><a href="#/terms">Terms</a></li>
               <li><a href="#/privacy">Privacy</a></li>
             </ul>
@@ -807,7 +840,9 @@ function App() {
         </div>
       </footer>
 
-      <a className="wa-float" href={WA_LINK} target="_blank" rel="noreferrer">WhatsApp</a>
+      {WHATSAPP_ENABLED && (
+        <a className="wa-float" href={WA_LINK} target="_blank" rel="noreferrer">WhatsApp</a>
+      )}
     </div>
   );
 }
@@ -896,38 +931,75 @@ function EnquiryForm({ preset }: { preset: string }) {
     ...services.filter(item => item.slug !== 'resume-writing').map(item => ({ value: item.slug, label: item.title })),
   ];
   const initial = options.some(item => item.value === preset) ? preset : 'professional-resume';
-  const [sentLink, setSentLink] = useState('');
+  const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
+  const [mailtoFallback, setMailtoFallback] = useState('');
 
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError('');
-    const data = new FormData(event.currentTarget);
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    if (String(data.get('company') ?? '').trim()) return;
     if (data.get('privacy') !== 'on') {
       setError('Please confirm the privacy note before sending.');
       return;
     }
+    const name = String(data.get('name') ?? '').trim();
+    const email = String(data.get('email') ?? '').trim();
+    const phone = String(data.get('phone') ?? '').trim();
     const service = options.find(item => item.value === String(data.get('service')))?.label ?? 'Service enquiry';
-    const text = [
-      'Hello Ascendant Career Services, I would like to enquire about a service.',
-      'Name: ' + String(data.get('name') ?? '').trim(),
-      'Email: ' + String(data.get('email') ?? '').trim(),
-      'Phone: ' + String(data.get('phone') ?? '').trim(),
-      'Service: ' + service,
-      'Message: ' + String(data.get('message') ?? '').trim(),
-    ].join('\n');
-    const url = WA_LINK + '?text=' + encodeURIComponent(text);
-    setSentLink(url);
-    window.open(url, '_blank', 'noopener,noreferrer');
+    const message = String(data.get('message') ?? '').trim();
+    const fallback = MAILTO + '?subject=' + encodeURIComponent('Ascendant Career enquiry: ' + service) +
+      '&body=' + encodeURIComponent(['Name: ' + name, 'Email: ' + email, 'Phone: ' + phone, 'Service: ' + service, '', message].join('\n'));
+    setMailtoFallback(fallback);
+    setSending(true);
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 20000);
+    try {
+      const response = await fetch(FORM_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        signal: controller.signal,
+        body: JSON.stringify({
+          name,
+          email,
+          phone,
+          service,
+          message,
+          _subject: 'Ascendant Career enquiry: ' + service,
+          _replyto: email,
+          _template: 'table',
+          _captcha: 'false',
+        }),
+      });
+      const payload = await response.json().catch(() => null) as { success?: string | boolean; message?: string } | null;
+      const ok = response.ok && (payload?.success === true || payload?.success === 'true');
+      if (!ok) {
+        const raw = payload?.message || '';
+        const detail = /activat/i.test(raw)
+          ? 'The enquiry form is waiting for inbox activation.'
+          : (raw || 'The enquiry could not be delivered automatically.');
+        setError(detail + ' You can email ' + EMAIL + ' directly.');
+        return;
+      }
+      setSent(true);
+      form.reset();
+    } catch {
+      setError('The enquiry could not be delivered automatically. You can email ' + EMAIL + ' directly.');
+    } finally {
+      window.clearTimeout(timeout);
+      setSending(false);
+    }
   }
 
-  if (sentLink) {
+  if (sent) {
     return (
       <div className="form-card success">
-        <h2>Your message is ready in WhatsApp.</h2>
-        <p>Press send in WhatsApp to deliver it to {WA_DISPLAY}. If the window did not open, use the link below.</p>
-        <p><a href={sentLink} target="_blank" rel="noreferrer">Open WhatsApp</a></p>
-        <p>You can also email <a href={MAILTO}>{EMAIL}</a>.</p>
+        <h2>Your enquiry was sent.</h2>
+        <p>The form delivered your message to {EMAIL}. We will reply by email.</p>
+        <p>If you do not hear back, write to <a href={MAILTO}>{EMAIL}</a>.</p>
       </div>
     );
   }
@@ -958,12 +1030,16 @@ function EnquiryForm({ preset }: { preset: string }) {
       <label>What should we know? *
         <textarea name="message" required rows={5} maxLength={2000} placeholder="Your target role, years of experience, and what you want written." />
       </label>
+      <label className="hp" aria-hidden="true">Company
+        <input name="company" tabIndex={-1} autoComplete="off" />
+      </label>
       <label className="check">
         <input type="checkbox" name="privacy" required />
-        <span>I understand this form opens WhatsApp so I can send my own message, and I will not include passwords or government ID numbers.</span>
+        <span>I understand this form emails my enquiry to {EMAIL}, and I will not include passwords or government ID numbers.</span>
       </label>
       {error && <p className="form-error" role="alert">{error}</p>}
-      <button className="btn" type="submit">Get Started</button>
+      {error && mailtoFallback && <p><a href={mailtoFallback}>Open an email to {EMAIL}</a></p>}
+      <button className="btn" type="submit" disabled={sending}>{sending ? 'Sending…' : 'Send enquiry'}</button>
     </form>
   );
 }
@@ -973,8 +1049,8 @@ function Policy({ route }: { route: string }) {
     return (
       <Inner title="Privacy notice" kicker="Company">
         <div className="prose">
-          <p>The enquiry form on this website does not save your details on our server. When you submit it, your browser opens WhatsApp with the name, email, phone, service, and message you typed, so you can send that message to <a href={WA_LINK} target="_blank" rel="noreferrer">{WA_DISPLAY}</a>.</p>
-          <p>Email sent to <a href={MAILTO}>{EMAIL}</a> is read by the Ascendant team. WhatsApp messages sent to <a href={WA_LINK} target="_blank" rel="noreferrer">{WA_DISPLAY}</a> are handled the same way.</p>
+          <p>The enquiry form on this website does not save your details on our server. When you submit it, the name, email, phone, service, and message you typed are sent so they can be emailed to <a href={MAILTO}>{EMAIL}</a>. If that delivery fails, the form tells you and offers a direct email link.</p>
+          <p>Email sent to <a href={MAILTO}>{EMAIL}</a> is read by the Ascendant team.</p>
           <p>Please do not send passwords, government identification numbers, or other information we do not need in order to write a career document.</p>
         </div>
       </Inner>
@@ -984,7 +1060,7 @@ function Policy({ route }: { route: string }) {
     return (
       <Inner title="Terms of service" kicker="Company">
         <div className="prose">
-          <p>Work begins only after we confirm the service, the price, the turnaround, and the revision terms with you. Submitting the form or sending a WhatsApp message is an enquiry, not a paid order.</p>
+          <p>Work begins only after we confirm the service, the price, the turnaround, and the revision terms with you. Submitting the form or sending an email is an enquiry, not a paid order.</p>
           <p>You agree that the experience, dates, titles, and results you give us are accurate. We will not add credentials or achievements you did not provide.</p>
           <p>There is no online checkout on this site. Any payment is arranged separately after the scope is confirmed.</p>
         </div>
